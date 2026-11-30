@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.4.2", ver.stdout)
+        self.assertIn("0.4.3", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,7 +47,7 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.4.2")
+        self.assertEqual(payload["version"], "0.4.3")
 
         wf1 = payload["workflow1"]
         self.assertEqual(wf1["common_items"], 8)
@@ -100,6 +100,33 @@ class CLIAndDemoTests(unittest.TestCase):
         self.assertGreaterEqual(len(paths), 15)
         for rel in paths:
             self.assertTrue((ROOT / rel).is_file(), f"Missing worker file: {rel}")
+
+    def test_gzipped_adapted_maps_and_replay_cli(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("sid_map_io", ROOT / "scripts/sid_map_io.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        prov = json.loads((ROOT / "data/adapted_maps/PROVENANCE.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(prov["files"]), 8)
+        for entry in prov["files"]:
+            path = ROOT / "data/adapted_maps" / entry["file"]
+            self.assertTrue(path.is_file(), f"Missing adapted map: {path}")
+            self.assertEqual(path.stat().st_size, entry["gzip_bytes"])
+        # Verify gzipped map loads cleanly via sid_map_io
+        qilin_grid = mod.load_sid_map(ROOT / "data/adapted_maps/qilin_grid.csv.gz")
+        self.assertEqual(len(qilin_grid), 20540)
+        qilin_content = mod.load_sid_map(ROOT / "data/adapted_maps/qilin_content_rq.csv.gz")
+        self.assertEqual(len(qilin_content), 20540)
+        # Verify replay-table2 CLI help runs cleanly
+        proc = subprocess.run(
+            [sys.executable, "-m", "sidduet.cli", "replay-table2", "--help"],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        self.assertIn("--include-content-sensitivity", proc.stdout)
 
 
 if __name__ == "__main__":

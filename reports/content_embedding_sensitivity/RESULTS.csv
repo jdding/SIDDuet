@@ -1,0 +1,5 @@
+dataset,mapping,reference,common_items,collision_groups,collision_items,draws,observed_equal_group_jsd,ref_equal_group_jsd_mean,ref_equal_group_jsd_p,observed_item_weighted_jsd,ref_item_weighted_jsd_mean,ref_item_weighted_jsd_p,observed_equal_group_disjoint,ref_equal_group_disjoint_mean,ref_equal_group_disjoint_p
+kuaisar,content-rq,band,97729,25347,80083,1999,0.127912,0.131315,0.001000,0.152747,0.156951,0.001000,0.341382,0.349827,0.002000
+kuaisar,content-rq,exact_total,97729,25347,80083,1999,0.127912,0.131300,0.001000,0.152747,0.156971,0.001000,0.341382,0.350142,0.001000
+qilin,content-rq,band,20540,3880,9642,1999,0.065511,0.068129,0.007000,0.072347,0.075953,0.002000,0.184278,0.193619,0.067000
+qilin,content-rq,exact_total,20540,3880,9642,1999,0.065511,0.067806,0.016000,0.072347,0.075570,0.004000,0.184278,0.197600,0.004000

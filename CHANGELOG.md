@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 — 2026-11-30
+
+- Release all six minimal gzipped Table 2 adapted SID maps (`dataset,item_id,sid` only) under `data/adapted_maps/` (Qilin maps Apache-2.0; KuaiSAR maps CC BY-NC-SA 4.0) with transparent `.csv.gz` support in `scripts/sid_map_io.py` and `sidduet replay-table2`, making all seven Table 2 rows independently rebuildable from provider files.
+- Add deterministic zero-behavior content/metadata-only SID maps (`scripts/build_content_only_maps.py`) and 1,999-draw calibration sensitivity results (`reports/content_embedding_sensitivity/`) on both KuaiSAR and Qilin.
+- Publish exact 1,999-draw Monte Carlo p-values and equal-group/item-weighted/observation-weighted disjoint-leader summaries across all seven Table 2 rows (`reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv`).
+- Align package and citation author metadata (`Jiandong Ding`, `Wanshan Yang`, `Luwei Cong`) with the manuscript while preserving all historical `v0.2.8` summaries, `v0.2.4` checkpoint assets, and prior immutable tags unchanged.
+
 ## 0.4.2 — 2026-11-28
 
 - Add `sidduet inspect-groups` for local upper-tail human inspection using the same counts and maps as `calibrate`. Rows report population rank and percentile, group totals, and each task leader’s counts and shares in both tasks.

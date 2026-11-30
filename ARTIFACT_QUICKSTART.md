@@ -8,7 +8,7 @@ See [docs/RESOURCE_CAPABILITIES.md](docs/RESOURCE_CAPABILITIES.md) for what runs
 
 ## 1. Verify Table 2 from the release
 
-From a checkout of `v0.4.2`, run:
+From a checkout of `v0.4.3`, run:
 
 ```sh
 python3 -I -B scripts/verify_table2.py
@@ -16,7 +16,16 @@ python3 -I -B scripts/verify_table2.py
 sidduet verify-table2
 ```
 
-The command prints the six main Table 2 rows as CSV in ~0.04 s (<20 MiB RAM). The GenSAR prefix row uses the separate Qilin replay below. It recomputes each reference mean and two-sided Monte Carlo p-value from the 1,999 saved draw means, then reapplies BH and BY across both six-comparison families. For KuaiSAR/GRID the printed row is `kuaisar,grid,3462,0.132,0.158,0.154,60.60%`. To rerun permutations from raw observations and normalized maps, follow the [study replay protocol](analysis/diagnostic_extension_20261019/protocols/MC1999_PRECISION.md).
+The command prints the six main Table 2 rows as CSV in ~0.04 s (<20 MiB RAM). It recomputes each reference mean and two-sided Monte Carlo p-value from the 1,999 saved draw means, then reapplies BH and BY across both six-comparison families. For KuaiSAR/GRID the printed row is `kuaisar,grid,3462,0.132,0.158,0.154,60.60%`. To independently rebuild all six adapted Table 2 rows (and the two zero-behavior content-only sensitivity rows) from provider files and the shipped `data/adapted_maps/` files, run:
+
+```sh
+sidduet replay-table2 --dataset qilin --provider-root /path/to/qilin/snapshot \
+  --include-content-sensitivity --out-json /tmp/qilin_t2.json --out-csv /tmp/qilin_t2.csv
+sidduet replay-table2 --dataset kuaisar --provider-root /path/to/KuaiSAR_final \
+  --include-content-sensitivity --out-json /tmp/kuaisar_t2.json --out-csv /tmp/kuaisar_t2.csv
+```
+
+See [data/adapted_maps/README.md](data/adapted_maps/README.md) and [reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv](reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv) for exact leader-rate p-values and weighting summaries across all seven rows.
 
 ## 2. Replay Qilin GenSAR shared-prefix calibration from public inputs
 

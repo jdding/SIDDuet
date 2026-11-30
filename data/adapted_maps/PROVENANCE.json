@@ -1,0 +1,157 @@
+{
+  "schema": "sidduet.adapted_maps_provenance.v1",
+  "files": [
+    {
+      "file": "kuaisar_grid.csv.gz",
+      "dataset": "kuaisar",
+      "mapping_family": "grid",
+      "role": "table2_primary",
+      "license": "CC-BY-NC-SA-4.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); GRID RQ-k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 97729,
+      "unique_codes": 4859,
+      "gzip_bytes": 551268,
+      "gzip_sha256": "6350dc8b5d8c640f6bdf617ab3c05e4f7e7b077bdc766b579840fae808c7fa00",
+      "csv_bytes": 4717717,
+      "csv_sha256": "e594ebc81b7ed97431fa07894f29ae5d60eb42b1e37f61f7073d2ded7a1292e5"
+    },
+    {
+      "file": "kuaisar_rq_vae.csv.gz",
+      "dataset": "kuaisar",
+      "mapping_family": "rq-vae",
+      "role": "table2_primary",
+      "license": "CC-BY-NC-SA-4.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); 2x256 residual k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 97729,
+      "unique_codes": 25283,
+      "gzip_bytes": 626327,
+      "gzip_sha256": "755f70d280a4baa2d2cb9495ec167e8513b6557e4f636f56d78b13ef7da6c8fa",
+      "csv_bytes": 4150044,
+      "csv_sha256": "b101ba0d5bd9a8314bb6a87d55d98b936f53553c6c9d31800fa96d62f171f484"
+    },
+    {
+      "file": "kuaisar_resid_gaoq.csv.gz",
+      "dataset": "kuaisar",
+      "mapping_family": "resid-gaoq",
+      "role": "table2_primary",
+      "license": "CC-BY-NC-SA-4.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); ReSID-GAOQ adapter",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 97729,
+      "unique_codes": 63351,
+      "gzip_bytes": 691341,
+      "gzip_sha256": "7d34eb7c6d9d737e75c0ba47c8c1ab43582b1f9c41e806ff7c9a022b474926db",
+      "csv_bytes": 5350491,
+      "csv_sha256": "82f7e326e5216206c574e5bd0855efa00f0aa43372a8b20f98b3ebb2aedd63c2"
+    },
+    {
+      "file": "qilin_grid.csv.gz",
+      "dataset": "qilin",
+      "mapping_family": "grid",
+      "role": "table2_primary",
+      "license": "Apache-2.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); GRID RQ-k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 20540,
+      "unique_codes": 4946,
+      "gzip_bytes": 130629,
+      "gzip_sha256": "09f6d108feb5658c2407978034e8ccd6c412dad8c33891a8fce24e7818035df1",
+      "csv_bytes": 957616,
+      "csv_sha256": "f8db324b01714468e5c8cc04edf3c9b670ec611c3280abd5380863e5ac1eaecf"
+    },
+    {
+      "file": "qilin_rq_vae.csv.gz",
+      "dataset": "qilin",
+      "mapping_family": "rq-vae",
+      "role": "table2_primary",
+      "license": "Apache-2.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); 2x256 residual k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 20540,
+      "unique_codes": 14040,
+      "gzip_bytes": 145390,
+      "gzip_sha256": "2ed9f6894562a07ae2dc2e585f92d11baa92beccbd0eb86c0e73efc43b1ae26c",
+      "csv_bytes": 837800,
+      "csv_sha256": "2757f82dbbfc57bf6a36edafb2d66918c858797872a02e94cd7403995e6dae65"
+    },
+    {
+      "file": "qilin_resid_gaoq.csv.gz",
+      "dataset": "qilin",
+      "mapping_family": "resid-gaoq",
+      "role": "table2_primary",
+      "license": "Apache-2.0",
+      "description": "64-d training-period recommendation behavior embeddings (metadata fallback); ReSID-GAOQ adapter",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 20540,
+      "unique_codes": 20390,
+      "gzip_bytes": 148984,
+      "gzip_sha256": "2e7b0ad2f99dac34c60b9228ff891e25789646ef1a7c3d48eb26ebd1618e19dc",
+      "csv_bytes": 1080125,
+      "csv_sha256": "cbada71ef10fd4d01543f8f053359a13a51cdcf654481b21ea1fa0141aae20d8"
+    },
+    {
+      "file": "kuaisar_content_rq.csv.gz",
+      "dataset": "kuaisar",
+      "mapping_family": "content-rq",
+      "role": "content_only_sensitivity",
+      "license": "CC-BY-NC-SA-4.0",
+      "description": "Zero-behavior content/metadata-only 64-d hashed TF-IDF SVD over KuaiSAR item_features.csv; 2x256 residual k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 97729,
+      "unique_codes": 42993,
+      "gzip_bytes": 647286,
+      "gzip_sha256": "f201db0f69dfbe617eda51face805eda0f93f1b945f2961d80168354f469a3a9",
+      "csv_bytes": 3957231,
+      "csv_sha256": "e5cf81b9c3cccc49d5e639283de51db6be59d5bc33397a7aeaae17ac14aebd31"
+    },
+    {
+      "file": "qilin_content_rq.csv.gz",
+      "dataset": "qilin",
+      "mapping_family": "content-rq",
+      "role": "content_only_sensitivity",
+      "license": "Apache-2.0",
+      "description": "Zero-behavior content/metadata-only 64-d hashed TF-IDF SVD over Qilin notes title/content/taxonomy; 2x256 residual k-means",
+      "columns": [
+        "dataset",
+        "item_id",
+        "sid"
+      ],
+      "rows": 20540,
+      "unique_codes": 14778,
+      "gzip_bytes": 143750,
+      "gzip_sha256": "510c66ef29bf3f9b22aafa4295e7c05398d483800f3829c49bc68cf16a75b5d3",
+      "csv_bytes": 796192,
+      "csv_sha256": "7a0ee82b492865cd8d5c713c4aecc1debba05bf6999e1645fefa063b264b8384"
+    }
+  ]
+}

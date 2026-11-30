@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 from pathlib import Path
+
+
+def _open_csv(path: Path):
+    if path.suffix.lower() == ".gz":
+        return gzip.open(path, "rt", encoding="utf-8", newline="")
+    return path.open("r", encoding="utf-8", newline="")
 
 
 def canonical_sid(value: str | list[str | int]) -> str:
@@ -34,7 +41,7 @@ def canonical_sid(value: str | list[str | int]) -> str:
 def load_sid_map(path: str | Path) -> dict[tuple[str, str], str]:
     """Read exact dataset/item keys, rejecting malformed or ambiguous CSV rows."""
     result: dict[tuple[str, str], str] = {}
-    with Path(path).open("r", encoding="utf-8", newline="") as handle:
+    with _open_csv(Path(path)) as handle:
         reader = csv.reader(handle, strict=True)
         header = next(reader, None)
         if not header or len(header) != len(set(header)):

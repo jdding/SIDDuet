@@ -1,13 +1,13 @@
 {
   "schema": "sr_sid_rolemap.public_release.v1",
-  "version": "0.4.2",
-  "release_tag": "v0.4.2",
+  "version": "0.4.3",
+  "release_tag": "v0.4.3",
   "repository_url": "https://github.com/jdding/SIDDuet",
-  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.2",
+  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.3",
   "publication_status": "public_release",
-  "release_date": "2026-11-28",
+  "release_date": "2026-11-30",
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "scientific_reproduction_status": "historical_v028_results_preserved_not_rerun",
+  "scientific_reproduction_status": "historical_v028_results_preserved_and_table2_adapted_maps_released",
   "reconstructed_datasets": [
     "kuaisar",
     "qilin"
@@ -23,6 +23,7 @@
     "own_code": "MIT",
     "documentation_and_aggregates": "CC-BY-4.0",
     "Qilin_exports": "Apache-2.0",
+    "KuaiSAR_derived_maps": "CC-BY-NC-SA-4.0",
     "checkpoint": "CC-BY-NC-SA-4.0"
   },
   "excluded": [
@@ -35,12 +36,12 @@
   ],
   "hosted_live_demo": "https://jdding.github.io/SIDDuet/",
   "demo_execution": "pinned Pyodide, actual Python source, ranked collision groups and leader shares, live paired-target coverage slices, fixed-strength smoothing rules, and live verify_table2.py, no upload",
-  "baseline_release_commit": "bc8c097b1032ff4e171866da93587e74589a21dc",
+  "baseline_release_commit": "e9b9ea33edc3a9b25ccbcccb733f5267dfadbe4b",
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
   "changes": [
-    "Add inspect-groups for human inspection of ranked collision groups, their population percentiles and both leaders across tasks.",
-    "Report covered and required common items when a map is incomplete. The command stops before creating output.",
-    "Display ranked group and leader traffic on the eight-item browser fixture and update author contact metadata."
+    "Release all six minimal gzipped Table 2 adapted SID maps (dataset,item_id,sid only) in data/adapted_maps/ under Qilin Apache-2.0 and KuaiSAR CC BY-NC-SA 4.0, with transparent .csv.gz support and sidduet replay-table2 so all seven Table 2 rows are independently rebuildable from provider files.",
+    "Add zero-behavior content/metadata-only SID maps (scripts/build_content_only_maps.py) and 1,999-draw calibration sensitivity results (reports/content_embedding_sensitivity/) for both KuaiSAR and Qilin.",
+    "Publish exact 1,999-draw Monte Carlo p-values and equal-group/item-weighted/observation-weighted disjoint-leader summaries across all seven Table 2 rows (reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv) and align author metadata with the manuscript."
   ],
   "count_reference_precision": {
     "draws_per_reference": 1999,
@@ -48,8 +49,14 @@
     "reference_families": "two separate families of six",
     "observed_statistics_unchanged": true,
     "report": "reports/diagnostics_mc1999_20261020/README.md",
+    "leader_and_weighting_summary": "reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv",
     "replay": "analysis/diagnostic_extension_20261019/protocols/MC1999_PRECISION.md",
     "table_verifier": "scripts/verify_table2.py"
+  },
+  "content_embedding_sensitivity": {
+    "builder": "scripts/build_content_only_maps.py",
+    "report": "reports/content_embedding_sensitivity/README.md",
+    "results": "reports/content_embedding_sensitivity/RESULTS.json"
   },
   "name": "SIDDuet",
   "previous_display_name": "RoleMap",
@@ -60,13 +67,14 @@
     "original_four_endpoint_family_retained": true
   },
   "base_release": {
-    "version": "0.4.1",
-    "release_tag": "v0.4.1",
-    "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.1",
-    "release_date": "2026-11-24",
+    "version": "0.4.2",
+    "release_tag": "v0.4.2",
+    "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.2",
+    "release_date": "2026-11-28",
     "publication_status": "public_release",
-    "commit": "bc8c097b1032ff4e171866da93587e74589a21dc"
+    "commit": "e9b9ea33edc3a9b25ccbcccb733f5267dfadbe4b"
   },
   "scientific_results_recomputed": false,
-  "qilin_calibration_example": "scripts/replay_qilin_calibration.py"
+  "qilin_calibration_example": "scripts/replay_qilin_calibration.py",
+  "table2_adapted_replay": "scripts/replay_table2.py"
 }

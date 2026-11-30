@@ -5,7 +5,7 @@ SIDDuet is software for joining task observations to supplied code maps. The rel
 | Inputs available | Executable use | Additional requirements |
 | --- | --- | --- |
 | Release alone | Eight-item end-to-end example; recompute Table 2 summaries from saved draws | Python standard library, or the online example |
-| Shipped Qilin catalog exports | Inspect three 20,540-row maps as six complete/prefix views | Standard-library CSV/JSON reading; example below |
+| Shipped derived SID maps | Inspect three Qilin native maps (`data/native_exports/`) and six Table 2 adapted + two content-only maps (`data/adapted_maps/`) | Standard-library CSV/gzip reading; `sidduet replay-table2` with provider files |
 | Licensed KuaiSAR/Qilin provider files | Reconstruct paired observations and contextual labels | Provider files and the relevant reader dependencies |
 | Historical Qilin request files plus shipped maps/cohort | Reproduce both temporal windows and multiplicity sensitivity | NumPy; local train/tuning/audit request exports |
 | Fixed checkpoint plus pinned UniSAR source and processed data | Replay the full 166,981-request prediction case | Separate v0.2.4 checkpoint assets and the declared CPU environment |

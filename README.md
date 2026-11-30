@@ -1,6 +1,6 @@
 # SIDDuet
 
-[SIDDuet v0.4.2](https://github.com/jdding/SIDDuet/releases/tag/v0.4.2) is an open-source diagnostic toolkit, paired-observation protocol, and benchmark reproduction package for inspecting shared Semantic IDs (SIDs) across search and recommendation.
+[SIDDuet v0.4.3](https://github.com/jdding/SIDDuet/releases/tag/v0.4.3) is an open-source diagnostic toolkit, paired-observation protocol, and benchmark reproduction package for inspecting shared Semantic IDs (SIDs) across search and recommendation.
 
 Without retraining tokenizers, SIDDuet joins existing item-to-code maps to paired search and recommendation observations across **three diagnostic workflows**:
 
@@ -85,12 +85,13 @@ See [docs/METHOD_COVERAGE.md](docs/METHOD_COVERAGE.md) and [reports/README.md](r
 
 ## Reproduce the Real Examples
 
+- **All seven Table 2 rows & content-only sensitivity** ([guide](data/adapted_maps/README.md)): uses the six minimal gzipped adapted maps and two zero-behavior content-only maps in `data/adapted_maps/` (`sidduet replay-table2`), plus `data/native_exports/` for the GenSAR prefix row (`sidduet replay-qilin`).
 - **Qilin exposure-allocation forecasts** ([guide](analysis/reuse_validation/README.md)): uses the three shipped 20,540-item native maps and cohort under `data/native_exports/`. Obtain request Parquet files from the Qilin provider; no quantizer retraining is needed.
 - **Complete UniSAR replay** ([guide](analysis/model_reuse/REPLAY.md)): download the separately licensed checkpoint parts from [v0.2.4](https://github.com/jdding/SIDDuet/releases/tag/v0.2.4) and obtain the pinned upstream source and processed KuaiSAR files.
 - **Provider reconstruction** ([guide](docs/PREPROCESSING_PROTOCOL.md)): rebuild paired observations and contextual-label summaries locally from licensed KuaiSAR/Qilin files.
 
 ## License, Privacy, and Compatibility
 
-- **Licenses (per file):** Code in `sidduet/`, `scripts/`, and `analysis/` is MIT; documentation and aggregate summaries are CC BY 4.0; derived Qilin catalog maps under `data/native_exports/` are Apache-2.0; optional UniSAR checkpoint parts under `weights/unisar_kuaisar_v1/` are CC BY-NC-SA 4.0. See [LICENSE](LICENSE) and [docs/ETHICS_AND_LICENSE.md](docs/ETHICS_AND_LICENSE.md).
+- **Licenses (per file):** Code in `sidduet/`, `scripts/`, and `analysis/` is MIT; documentation and aggregate summaries are CC BY 4.0; derived Qilin catalog maps under `data/native_exports/` and `data/adapted_maps/qilin_*.csv.gz` are Apache-2.0; derived KuaiSAR catalog maps under `data/adapted_maps/kuaisar_*.csv.gz` and optional UniSAR checkpoint parts under `weights/unisar_kuaisar_v1/` are CC BY-NC-SA 4.0. See [LICENSE](LICENSE) and [docs/ETHICS_AND_LICENSE.md](docs/ETHICS_AND_LICENSE.md).
 - **Privacy boundary:** Raw logs, user identifiers, query text, trajectories, and item-level paired label distributions are excluded from the release.
 - **Naming compatibility:** SIDDuet was previously named RoleMap; legacy script paths, JSON schemas, and protocol identifiers (`sr_sid_rolemap.topology.value_median.v2`) remain supported unchanged for backward compatibility.

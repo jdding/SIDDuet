@@ -28,15 +28,14 @@ Provider and preprocessing references:
 
 ## Approved minimal catalog exports
 
-The only complete-map exception is the three named derived catalog-ID/code
-CSVs and item-ID-only cohort in [data/native_exports](../data/native_exports/README.md).
-They cover the declared six native code views and carry Qilin provider
-Apache-2.0 terms and attribution. They contain catalog identifiers and derived
-codes, not request/user/session/query/history data or a full role-label join.
-Other complete maps and all raw/user-level or role-label joins remain excluded.
-No upstream native implementation source code is bundled or relicensed.
+Two minimal catalog-key-to-code directories are included so all seven Table 2 rows, the Table 4 temporal replays, and the content-only embedding sensitivity check can be independently rebuilt from provider files without releasing raw logs or dense embeddings:
+
+1. [data/native_exports](../data/native_exports/README.md): three 20,540-item Qilin native code maps (`gensar_semantic.csv`, `gensar_collaborative.csv`, `gaoq_complete.csv`) and item-ID-only cohort under Qilin Apache-2.0 terms.
+2. [data/adapted_maps](../data/adapted_maps/README.md): six minimal gzipped adapted maps (`GRID`, `RQ-VAE`, `ReSID-GAOQ`) plus two zero-behavior content/metadata-only sensitivity maps (`content-rq`) containing only `dataset,item_id,sid`. Qilin maps retain Apache-2.0; KuaiSAR maps retain KuaiSAR's CC BY-NC-SA 4.0 ShareAlike terms and attribution.
+
+None of these files contain request, user, session, query, trajectory, count, contextual-label, raw-metadata, or embedding data. Raw logs, full topology joins, and upstream implementation source code remain excluded.
 
 
 ## Research assistance
 
-OpenAI Codex assisted protocol design, implementation, analysis scripts and documentation. The author is responsible for the resource and its claims. Labels are derived by the documented provider-field rules. Numerical checks use fixed source/input hashes, synthetic controls and full fixed-checkpoint prediction replay; no LLM-generated label judgments are treated as observed data.
+OpenAI Codex assisted protocol design, implementation, analysis scripts and documentation. The authors are responsible for the resource and its claims. Labels are derived by the documented provider-field rules. Numerical checks use fixed source/input hashes, synthetic controls and full fixed-checkpoint prediction replay; no LLM-generated label judgments are treated as observed data.

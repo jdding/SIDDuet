@@ -35,6 +35,14 @@ COMMANDS: dict[str, tuple[str, str]] = {
         "scripts/replay_qilin_calibration.py",
         "Replay Qilin GenSAR shared-prefix calibration from pinned provider Parquet files.",
     ),
+    "replay-table2": (
+        "scripts/replay_table2.py",
+        "Rebuild adapted Table 2 rows from provider files (or counts) and shipped maps.",
+    ),
+    "build-content-maps": (
+        "scripts/build_content_only_maps.py",
+        "Build zero-behavior content/metadata-only SID maps for embedding sensitivity checks.",
+    ),
     "demo": (
         "scripts/serve_demo.py",
         "Launch the local browser interface for the three SIDDuet workflows.",
@@ -46,6 +54,8 @@ COMMAND_EXTRAS = {
     "calibrate": ("calibration", ("numpy",)),
     "inspect-groups": ("calibration", ("numpy",)),
     "replay-qilin": ("provider", ("numpy", "pyarrow")),
+    "replay-table2": ("calibration", ("numpy",)),
+    "build-content-maps": ("calibration", ("numpy",)),
 }
 
 
