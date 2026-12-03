@@ -470,7 +470,7 @@ def run_example() -> dict:
 
         return {
             "status": "pass",
-            "version": "0.4.3",
+            "version": "0.4.4",
             "synthetic": True,
             "workflow1": workflow1,
             "table2": table2_rows,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 — 2026-12-03
+
+- Update the software citation and Python package metadata to credit Jiandong Ding, Tiandeng Wu, Shengli Cai, Qianwen Yang, Wanshan Yang, and Luwei Cong, in that order.
+
 ## 0.4.3 — 2026-11-30
 
 - Release all six minimal gzipped Table 2 adapted SID maps (`dataset,item_id,sid` only) under `data/adapted_maps/` (Qilin maps Apache-2.0; KuaiSAR maps CC BY-NC-SA 4.0) with transparent `.csv.gz` support in `scripts/sid_map_io.py` and `sidduet replay-table2`, making all seven Table 2 rows independently rebuildable from provider files.

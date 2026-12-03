@@ -8,7 +8,7 @@ See [docs/RESOURCE_CAPABILITIES.md](docs/RESOURCE_CAPABILITIES.md) for what runs
 
 ## 1. Verify Table 2 from the release
 
-From a checkout of `v0.4.3`, run:
+From a checkout of `v0.4.4`, run:
 
 ```sh
 python3 -I -B scripts/verify_table2.py

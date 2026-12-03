@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.4.3", ver.stdout)
+        self.assertIn("0.4.4", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,7 +47,7 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.4.3")
+        self.assertEqual(payload["version"], "0.4.4")
 
         wf1 = payload["workflow1"]
         self.assertEqual(wf1["common_items"], 8)

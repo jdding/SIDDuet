@@ -1,6 +1,6 @@
 # SIDDuet
 
-[SIDDuet v0.4.3](https://github.com/jdding/SIDDuet/releases/tag/v0.4.3) is an open-source diagnostic toolkit, paired-observation protocol, and benchmark reproduction package for inspecting shared Semantic IDs (SIDs) across search and recommendation.
+[SIDDuet v0.4.4](https://github.com/jdding/SIDDuet/releases/tag/v0.4.4) is an open-source diagnostic toolkit, paired-observation protocol, and benchmark reproduction package for inspecting shared Semantic IDs (SIDs) across search and recommendation.
 
 Without retraining tokenizers, SIDDuet joins existing item-to-code maps to paired search and recommendation observations across **three diagnostic workflows**:
 
