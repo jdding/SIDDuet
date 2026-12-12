@@ -29,6 +29,15 @@ class JointScores(unittest.TestCase):
         with self.assertRaises(ValueError):
             API["score"](self.case, 10)
 
+    def test_changed_credit_including_ties(self):
+        pairs = [((0., 0.), (.5, .5)), ((1., .8), (.75, .5)),
+                 ((1., .75), (1., .5)), ((0., 0.), (0., 0.))]
+        self.assertEqual(API["target_changes"](pairs),
+                         dict(hit_up=1, hit_down=1, ndcg_only=1,
+                              credit_gained=.5, credit_lost=.25))
+        out = API["evaluate"]([self.case], 1)["search"]
+        self.assertEqual(out["target_changes"]["hit_up"], 1)
+
     def test_duplicate_item(self):
         self.case["codes"][1]["members"][0]["id"] = "a"
         with self.assertRaises(ValueError):

@@ -42,6 +42,21 @@ def score(row, k):
     return {name: metric(values, row["target"], k) for name, values in store.items()}
 
 
+def target_changes(pairs):
+    """Partition changed targets and sum the actual Hit credit, including ties."""
+    higher, lower = [], []
+    discounted_only = 0
+    for (ph, pn), (th, tn) in pairs:
+        if th > ph:
+            higher.append(th - ph)
+        elif th < ph:
+            lower.append(ph - th)
+        elif tn != pn:
+            discounted_only += 1
+    return dict(hit_up=len(higher), hit_down=len(lower), ndcg_only=discounted_only,
+                credit_gained=math.fsum(higher), credit_lost=math.fsum(lower))
+
+
 def evaluate(rows, k):
     sums = defaultdict(list)
     for request in rows:
@@ -51,7 +66,8 @@ def evaluate(rows, k):
         raise ValueError("No requests supplied")
     result = {}
     for role, group in sums.items():
-        result[role] = {"requests": len(group)}
+        result[role] = {"requests": len(group),
+                        "target_changes": target_changes((r["pool"], r["task"]) for r in group)}
         for i, metric_name in enumerate(("hit", "ndcg")):
             pool, task = [fmean(r[x][i] for r in group) for x in ("pool", "task")]
             result[role][f"{metric_name}@{k}"] = dict(pool=pool, task=task, delta=task-pool)

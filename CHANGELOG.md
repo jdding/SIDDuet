@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2026-12-12
+
+- Separate changes to discounted gain from hits gained and lost, both on supplied code scores and in the KuaiSAR replay.
+- Report each day’s relative loss reduction and show the per-task hit changes in the demo. All previous estimates are unchanged.
+
 ## 0.6.0 — 2026-12-12
 
 - Add compare-catalogs for arbitrary SID maps and two-window smoothing controls.

@@ -1,6 +1,6 @@
 # SIDDuet
 
-[Download v0.6.0](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.0) · [Quickstart](ARTIFACT_QUICKSTART.md) · [Map guide](docs/REPRESENTATION_PROTOCOL.md) · [License terms](docs/ETHICS_AND_LICENSE.md)
+[Download v0.6.1](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.1) · [Quickstart](ARTIFACT_QUICKSTART.md) · [Map guide](docs/REPRESENTATION_PROTOCOL.md) · [License terms](docs/ETHICS_AND_LICENSE.md)
 
 Should search and recommendation pool item counts inside a semantic ID? [Run the demo](https://jdding.github.io/SIDDuet/) or [replay the evidence](analysis/comparisons/README.md). On Qilin, recommendation still gains more from task information after restricting the catalog. Retuning on separate validation users changes which task gains more on the same 1,058 audit requests. On KuaiSAR, better exposure forecasts give no clear gain in recovering clicked items with a count retriever.
 
@@ -14,7 +14,7 @@ python3 -I -B scripts/verify_table2.py
 python3 -I -B scripts/serve_demo.py --port 8765
 ```
 
-Open the local demo at [localhost](http://127.0.0.1:8765/). The third workflow compares eligibility rules on Qilin and two days of KuaiSAR events. Table 2 covers traffic, Table 3 covers forecasts, and UniSAR coverage covers UniSAR ranking. The [quickstart](ARTIFACT_QUICKSTART.md) describes the CLI and provider replay.
+Open the local demo at [localhost](http://127.0.0.1:8765/). The third workflow compares eligibility rules on Qilin and two days of KuaiSAR events. Table 2 covers traffic, Table 3 covers forecasts, and Table 4 covers KuaiSAR click ranking. UniSAR provides a separate example of target coverage. The [quickstart](ARTIFACT_QUICKSTART.md) describes the CLI and provider replay.
 
 ## Which data do you have?
 

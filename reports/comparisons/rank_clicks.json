@@ -1,4 +1,20 @@
 {
+  "target_changes": {
+    "search": {
+      "hit_up": 3,
+      "hit_down": 1,
+      "ndcg_only": 55,
+      "credit_gained": 3.0,
+      "credit_lost": 1.0
+    },
+    "rec": {
+      "hit_up": 32,
+      "hit_down": 34,
+      "ndcg_only": 246,
+      "credit_gained": 32.0,
+      "credit_lost": 34.0
+    }
+  },
   "eligible_items": 80899,
   "users": 11095,
   "catalog_users": 7386,

@@ -10,7 +10,7 @@ import math
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports/comparisons"
-VERSION = "0.6.0"
+VERSION = "0.6.1"
 
 
 def expected_reach(histogram, n, k):
@@ -149,6 +149,7 @@ def daily():
             check(math.isclose(m["macro"], (m["search"] + m["rec"]) / 2, abs_tol=1e-12), date)
         for role, events in d["events"].items():
             check(0 < events["scored"] <= events["mapped"], date + role)
+        d["reduction_percent"] = 100 * d["gain"]["macro"] / d["pool"]["macro"]
         d["scored"] = sum(a["scored"] for a in d["events"].values())
         d["mapped"] = sum(a["mapped"] for a in d["events"].values())
     return record["days"]
@@ -191,7 +192,26 @@ def rank_checks():
                     per_role.append(math.fsum(v[metric][side]*v["events"] for v in daily)/n)
                 check(math.isclose(vals[side],fmean(per_role),abs_tol=1e-12), metric)
             check(math.isclose(vals["task"]-vals["pool"],vals["delta"],abs_tol=1e-12),metric)
-    return {k:study[k] for k in ("combined","macro","catalog_macro")}
+    totals = Counter()
+    for role in ("search", "rec"):
+        counts = study["target_changes"][role]
+        result = study["combined"][role]
+        for key in ("hit_up", "hit_down", "ndcg_only"):
+            check(type(counts[key]) is int and counts[key] >= 0, role + " target count")
+        check(sum(counts[k] for k in ("hit_up", "hit_down", "ndcg_only")) ==
+              result["changed"]["events"], role + " changed targets")
+        for key, rows in (("credit_gained", "hit_up"), ("credit_lost", "hit_down")):
+            check(0 <= counts[key] <= counts[rows] and
+                  (counts[key] == 0) == (counts[rows] == 0), role + " hit credit")
+        net = counts["credit_gained"] - counts["credit_lost"]
+        for scope in ("all", "catalog", "changed"):
+            value = result[scope]
+            implied = value["hit"]["delta"] * value["events"] if value["events"] else 0
+            check(math.isclose(net, implied, abs_tol=1e-9), role + " net hits")
+        totals.update(counts)
+    result = {k:study[k] for k in ("combined","macro","catalog_macro","target_changes")}
+    result["total_changes"] = dict(totals)
+    return result
 
 
 def report():

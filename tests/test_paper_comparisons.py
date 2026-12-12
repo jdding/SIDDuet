@@ -49,6 +49,12 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(sum(v["all"]["events"] for v in rank["combined"].values()),755179)
         self.assertEqual(sum(v["changed"]["events"] for v in rank["combined"].values()),371)
         self.assertAlmostEqual(rank["macro"]["ndcg"]["delta"],.00003724598)
+        self.assertEqual(rank["total_changes"], dict(hit_up=35, hit_down=35,
+                         ndcg_only=301, credit_gained=35., credit_lost=35.))
+        self.assertEqual([rank["target_changes"][role]["hit_up"] for role in
+                          ("search", "rec")], [3, 32])
+        self.assertEqual([round(day["reduction_percent"], 2)
+                          for day in result["days"].values()], [2.92, 2.67])
         grid = result["grid"]
         self.assertEqual((grid["groups"], grid["items"]), (3462, 96332))
         self.assertEqual((grid["small_groups"], grid["small_items"]), (1473, 4524))

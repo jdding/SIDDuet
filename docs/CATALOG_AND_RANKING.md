@@ -53,4 +53,17 @@ Point K to the licensed KuaiSAR_final directory described in [the data protocol]
 3. Hold the top 50 codes fixed. Multiply code probabilities by each member distribution and rank the resulting items. Average metric credit over uniform orderings of exact score ties. Score each positive row once (click_cnt > 0 or click > 0), including out-of-catalog misses. This is logged click recovery, not an estimate of online engagement. The algorithm prunes only members with at least ten strictly stronger siblings and checks against the [general scorer](../analysis/comparisons/joint_scores.py).
 4. Combine both days within task and weight tasks equally. For each metric, center the per-row paired change at its task mean, sum by user across days and tasks with weights 1/(2 n_task), and sum squared user contributions times U/(U−1) to estimate variance. The normal intervals adjust for two metrics with Bonferroni. The in-catalog subset is a separate exploratory family. Both condition on the histories and fitted models.
 
-Of 755,179 positive rows, 44,902 targets were eligible. On those rows the expected top-ten credits assigned to the candidate items changed 44,633 times. Only 371 rows changed the clicked item's own Hit@10 or NDCG@10 credit. These are counts of rows, not distinct ranked lists. No credit can change for an item outside the fixed candidates.
+Of 755,179 positive rows, 44,902 targets were eligible. On those rows the expected top-ten credits assigned to the candidate items changed 44,633 times. Only 371 rows changed the clicked item's own Hit@10 or NDCG@10 credit. A repeated list counts once for each positive row. No credit can change for an item outside the fixed candidates.
+
+### Which targets change?
+
+Run `sidduet verify-comparisons` and inspect `ranking.target_changes`. A row contributes to at most one count. If hit credit stays fixed and discounted gain changes, it contributes to `ndcg_only`. Otherwise a change in hit credit contributes to `hit_up` or `hit_down`. The [general scorer](../analysis/comparisons/joint_scores.py) returns the same fields for your own code scores at the chosen cutoff. Ties across the cutoff can give fractional credit, so compare `credit_gained` and `credit_lost` as well as counts.
+
+| Task | Click rows | NDCG only | Hit up | Hit down | Net hit credit |
+|---|---:|---:|---:|---:|---:|
+| Search | 31,364 | 55 | 3 | 1 | +2 |
+| Recommendation | 723,815 | 246 | 32 | 34 | −2 |
+
+All 70 changes in hit credit were full hits in this replay. Their sum cancels. The change in task-averaged Hit@10 is (2/31,364 − 2/723,815)/2, or 0.00003050. The same calculation for the catalog panel uses 1,252 and 43,650 as the two denominators.
+
+For May 29 and 30, `days` reports loss reductions of 2.92% and 2.67%. Each percentage divides the average of the two task gains by the average of their pooled losses. The forecast uses exposure rows within shared codes. The ranking evaluation includes every positive click row, even when its target falls outside the catalog.

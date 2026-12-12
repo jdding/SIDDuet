@@ -12,7 +12,7 @@ python3 -I -B analysis/comparisons/verify_results.py
 sidduet verify-comparisons
 ~~~
 
-Inspect the additional window in the eligibility output. The original 4,719 requests shrink to 1,058 and the change in the search minus recommendation gain is 0.02730 nats. The daily KuaiSAR gains are 0.09658 and 0.08340 nats per event. Also check the group selection rule on Qilin (2,888 requests reached vs. 2,372 expected) and weighting on the short GRID run (60.60% vs. 62.44% with equal code weights). The [demo](https://jdding.github.io/SIDDuet/) shows these checks. The [guide](analysis/comparisons/README.md) separates aggregate calculations from provider-data replays and includes an optional joint scoring example.
+Inspect the additional window in the eligibility output. The original 4,719 requests shrink to 1,058 and the change in the search minus recommendation gain is 0.02730 nats. The daily KuaiSAR gains are 0.09658 and 0.08340 nats per event (2.92% and 2.67% of pooled loss). Check `ranking.total_changes` for the 301 changes in discounted gain alone and the 35 gains and 35 losses in Hit@10. The task breakdown is in `ranking.target_changes`. Also check the group selection rule on Qilin (2,888 requests reached vs. 2,372 expected) and weighting on the short GRID run (60.60% vs. 62.44% with equal code weights). The [demo](https://jdding.github.io/SIDDuet/) shows these checks. The [guide](analysis/comparisons/README.md) separates aggregate calculations from provider-data replays and includes an optional joint scoring example.
 
 ## 1. Verify Table 2 from the release
 

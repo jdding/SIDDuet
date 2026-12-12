@@ -26,13 +26,19 @@ function renderComparisons(report, appendRow) {
       appendRow("compare-ranking",[scope,label,m.pool.toFixed(6),m.task.toFixed(6),m.delta.toFixed(6),m.family95.map(v=>v.toFixed(6)).join(" to ")]);
     }
   }
+  const {total_changes: totals, target_changes: changes} = report.ranking;
+  const net = t => (t.credit_gained - t.credit_lost).toLocaleString("en-US", {signDisplay:"always"});
+  document.getElementById("compare-changes").textContent =
+    "Only discounted gain changed on " + totals.ndcg_only + " clicked rows. Hit credit increased on " +
+    totals.hit_up + " and decreased on " + totals.hit_down + ". Net hits by task were " +
+    net(changes.search) + " in search and " + net(changes.rec) + " in recommendation. The table weights each task equally.";
   const four = report.eligibility.additional;
   document.getElementById("compare-difference").textContent =
     "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
     " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between the two complete procedures. The short-window interval spans zero.";
   for (const [date, w] of Object.entries(report.days)) {
     appendRow("compare-days", [date, fmt(w.scored) + " / " + fmt(w.mapped), f(w.pool.macro),
-      f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "]"]);
+      f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "] (" + w.reduction_percent.toFixed(2) + "%)"]);
   }
   const grid = report.grid;
   for (const [label, mode] of [["Equal", "equal_group"], ["Item count", "item_weighted"], ["Traffic", "observation_weighted"]]) {

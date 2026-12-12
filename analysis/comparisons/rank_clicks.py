@@ -10,7 +10,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.csv as pc
 from kuaisar_days import ROOT, af, at, restrict, refit, co
-from joint_scores import score
+from joint_scores import score, target_changes
 
 
 def clicked(folder, role, m):
@@ -95,6 +95,7 @@ def evaluate(folder):
     priors = {day:refit(encode(0, at(day)),m,fit) for day in (29,30)}
     by_user = defaultdict(lambda: np.zeros((2,3)))
     by_catalog_user = defaultdict(lambda: np.zeros((2,3)))
+    changes = defaultdict(list)
     sums = defaultdict(lambda: np.zeros(5))
     cross_checks = 0
     for r, role in enumerate(af.ROLES):
@@ -156,6 +157,7 @@ def evaluate(folder):
                     if in_beam:
                         sums[role,day,"beam"] += v
                     if (ph,pn)!=(th,tn):
+                        changes[role].append(((ph, pn), (th, tn)))
                         sums[role,day,"changed"] += v
             cross_checks += checked
     def report(v):
@@ -185,7 +187,8 @@ def evaluate(folder):
         return macro
     macro = summarize(by_user, "all")
     conditional = summarize(by_catalog_user, "catalog")
-    return dict(eligible_items=len(m.items),users=len(by_user),catalog_users=len(by_catalog_user),catalog_macro=conditional,checks=cross_checks,beam_size=50,
+    return dict(target_changes={r: target_changes(changes[r]) for r in af.ROLES},
+                eligible_items=len(m.items),users=len(by_user),catalog_users=len(by_catalog_user),catalog_macro=conditional,checks=cross_checks,beam_size=50,
                 k=10,unit="positive click row",choices=fit,daily=daily,combined=combined,macro=macro)
 
 
