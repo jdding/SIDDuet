@@ -62,6 +62,8 @@ def read_requests(path, expected_split):
             start, end = float(r["timestamp_start"]), float(r["timestamp_end"])
             if not (math.isfinite(start) and math.isfinite(end) and start <= end):
                 raise ValueError("Invalid timestamp interval")
+            if not isinstance(r["exposed_item_ids"], list):
+                raise ValueError("exposed_item_ids must be an array")
             r["exposed_item_ids"] = sorted(set(str(x) for x in r["exposed_item_ids"]))
             r["timestamp_start"], r["timestamp_end"] = start, end
             rows.append(r)
@@ -507,7 +509,7 @@ def fit(args):
         common_window=window,
         map_specs=specs,
         extraction_outputs=export_manifest.get("outputs", {}) if export_manifest else {},
-        primary="gensar_shared2",
+        primary=next((v["name"] for v in specs["maps"] if v["name"] == "gensar_shared2"), specs["maps"][0]["name"]),
         views=views,
         alpha_beta_grid=list(GRID),
         train_request_hashes=sorted(r["request_hash"] for r in train),

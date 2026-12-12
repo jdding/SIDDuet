@@ -1,5 +1,7 @@
 # SIDDuet results and replay instructions
 
+[Table 3 with your own map and Table 4 with KuaiSAR](../../docs/CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+
 ## Check the comparisons without provider files
 
 From the unpacked root, run either command with Python 3.10 or newer. The second command uses the editable installation described in the [quickstart](../../ARTIFACT_QUICKSTART.md).
@@ -20,7 +22,7 @@ The verifier reads saved group statistics and 1,999 per-draw aggregate rates. It
 | Section 4, later days | Follow a fixed map across two days | [KuaiSAR event counts and gains](../../reports/comparisons/kuaisar_days.json) |
 | Section 4 and Table 3 | Compare forecasts on the same later requests | [Ten adjusted intervals](../reuse_validation/results/two_window_sensitivity/TWO_WINDOW_SENSITIVITY.csv) |
 | Section 4, group selection | Compare above-median training JSD with a uniform sample of equally many groups | [Reach, gains and adjusted intervals](../../reports/comparisons/selection.json) |
-| Section 5 and Table 4 | Compare UniSAR scores for all targets and paired targets | [Per-task results](../../reports/model_reuse/coverage.csv) |
+| UniSAR example | Compare UniSAR scores for all targets and paired targets | [Per-task results](../../reports/model_reuse/coverage.csv) |
 
 ## KuaiSAR GRID and the unit of analysis
 
@@ -94,7 +96,7 @@ Here C denotes a binomial coefficient, with zero choices when K exceeds the avai
 | 91 minutes | 1,121 / 2,243 | 1,595 | 751 | 649.77 | +0.032 [−6.411, 6.205] |
 | 4 hours | 1,436 / 2,872 | 4,719 | 2,888 | 2,372.00 | −0.791 [−1.985, 0.441] |
 
-Gains are reductions in log loss in units of 10⁻³ nats. Relative to pooling, the high-JSD rule and the expected random policy save 2.914 and 2.882 in the short window. In four hours they save 2.709 and 3.501. The table subtracts the unrounded random gain from the unrounded high-JSD gain. Group budgets are equal and the requests reached can differ. This post hoc check uses the two existing windows. It does not establish that the two policies are equivalent. The number reached here is distinct from the number of requests with a paired target in Table 4.
+Gains are reductions in log loss in units of 10⁻³ nats. Relative to pooling, the high-JSD rule and the expected random policy save 2.914 and 2.882 in the short window. In four hours they save 2.709 and 3.501. The table subtracts the unrounded random gain from the unrounded high-JSD gain. Group budgets are equal and the requests reached can differ. This post hoc check uses the two existing windows. It does not establish that the two policies are equivalent. The number reached here is distinct from the number of requests with a paired target in the UniSAR example.
 
 ## Interpreting the remaining checks
 

@@ -8,10 +8,10 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Avenir Next","Trebuchet MS",sans-serif}main{max-width:1100px;margin:34px auto;padding:0 28px 50px}header{border-top:5px solid var(--accent);padding-top:17px}.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font:normal clamp(26px,4vw,38px)/1.15 Georgia,serif;margin:12px 0}h2{font:normal 21px/1.25 Georgia,serif;margin:24px 0 11px}p{margin:8px 0}.lede{max-width:80ch;color:var(--muted)}.notice{padding:13px 16px;background:#edf2e9;border-left:3px solid var(--accent);margin:22px 0 17px;font-size:14px}.notice strong{display:block}.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.action{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:19px 0 24px}button{border:0;border-radius:3px;background:var(--accent);color:white;padding:11px 18px;font:700 15px "Avenir Next","Trebuchet MS",sans-serif;cursor:pointer}button:hover{background:#103f37}button:focus-visible{outline:3px solid #bb8a2a;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}#status{font-size:14px;color:var(--muted)}#status.error{color:#9a3d29}.results{border-top:1px solid var(--line);padding-top:22px}.pair{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;margin-top:18px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}caption{text-align:left;color:var(--muted);font-size:13px;margin-bottom:8px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th{font-size:12px;font-weight:700;color:var(--muted);border-top:1px solid var(--ink)}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#f0f2ed}.note{font-size:12px;color:var(--muted);margin-top:8px}details{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:13px}summary{cursor:pointer;font-weight:700}#checks{columns:2;list-style:none;padding-left:0;color:var(--muted)}#checks li{break-inside:avoid;padding:4px 0;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:740px){main{padding:0 16px}.pair{grid-template-columns:1fr;gap:20px}#checks{columns:1}th,td{padding:7px}}
 </style>
 <main>
-<header><div class="eyebrow">SIDDuet / v0.5.0 local demo</div>
+<header><div class="eyebrow">SIDDuet / v0.6.0 local demo</div>
 <h1>Semantic IDs across Search and Recommendation</h1>
 <p class="lede">Run the examples locally. Compare three ways to weight shared codes, then see how often a group selection rule reaches a request and whether it improves the forecast.</p></header>
-<aside class="notice"><strong>Local replay · SIDDuet v0.5.0</strong>Each run copies the manifest-verified files to a fresh temporary directory, checks SHA-256 integrity, runs three synthetic examples and checks the published counts, eligibility contrasts and daily gains.
+<aside class="notice"><strong>Local replay · SIDDuet v0.6.0</strong>Each run copies the manifest-verified files to a fresh temporary directory, checks SHA-256 integrity, runs three synthetic examples and checks the published counts, eligibility contrasts and daily gains.
 <p class="meta" id="metadata">Reading release state…</p></aside>
 <div class="action"><button id="run" type="button">Run all three workflows</button><span id="status" role="status" aria-live="polite">Ready. Each run uses a fresh temporary copy.</span></div>
 <section class="results" id="results" hidden>
@@ -29,7 +29,7 @@
 <p id="compare-small" class="note"></p>
 <h2>2. Prediction coverage &amp; ranking</h2>
 <div class="pair"><section><div class="scroll"><table><caption>Live paired-target coverage and ranking on the same synthetic candidate scores.</caption><thead><tr><th scope="col">Task</th><th scope="col">Paired / all requests</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="metrics"></tbody></table></div></section>
-<section><div class="scroll"><table><caption>UniSAR / KuaiSAR summary (Table 4).</caption><thead><tr><th scope="col">Task</th><th scope="col">Coverage</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="table4"></tbody></table></div></section></div>
+<section><div class="scroll"><table><caption>UniSAR / KuaiSAR summary (paired targets).</caption><thead><tr><th scope="col">Task</th><th scope="col">Coverage</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="table4"></tbody></table></div></section></div>
 <h2>3. Temporal pooling comparison</h2>
 <div class="scroll"><table>
   <caption>Three smoothing rules with fixed strengths, scored on the same held-out share of synthetic counts (nats).</caption>
@@ -55,12 +55,28 @@
 <p class="note" id="compare-difference"></p>
 <div class="table-wrap">
 <table>
+<caption>Qilin · Four hours. Keep the scored requests fixed from B through D. Gains in nats per request.</caption>
+<thead><tr><th>Comparison</th><th>Items</th><th>Requests</th><th>Search gain</th><th>Rec. gain</th><th>Search − rec.</th></tr></thead>
+<tbody id="compare-steps"></tbody>
+</table>
+</div>
+<p class="note" id="compare-control"></p>
+<div class="table-wrap">
+<table>
+<caption>Table 4 · KuaiSAR clicks on May 29–30. Same 50 codes, different within-code shares. The two tasks have equal weight.</caption>
+<thead><tr><th>Scope</th><th>Measure</th><th>Pool</th><th>Task</th><th>Change</th><th>95% family interval</th></tr></thead>
+<tbody id="compare-ranking"></tbody>
+</table>
+</div>
+<p class="note">The count retriever covers 44,902 of 755,179 clicked rows in its catalog. Out-of-catalog clicks count as misses. Intervals use user clusters and adjust for two metrics per scope. The catalog subset is exploratory.</p>
+<div class="table-wrap">
+<table>
 <caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
 <thead><tr><th>Date (UTC+8)</th><th>Scored / mapped events</th><th>Pooled loss</th><th>Mean gain [CI], nats</th></tr></thead>
 <tbody id="compare-days"></tbody>
 </table>
 </div>
-<p class="note">The demo recomputes counts and contrasts from aggregates. The intervals were computed offline by resampling users.</p>
+<p class="note">The demo recomputes counts and contrasts from aggregates. Intervals were computed offline with users as clusters.</p>
 
 <p class="note">Positive values favor the high-JSD rule. Both adjusted intervals for the reduction in loss (10<sup>−3</sup> nats) include zero. The rule reached more requests than expected from a random choice of the same number of groups.</p>
 <details><summary id="check-summary">Interface checks</summary><ul id="checks"></ul><p class="note">Provider-command availability checks do not execute licensed provider reconstruction.</p></details>
@@ -82,10 +98,24 @@ function renderComparisons(report, appendRow) {
         f(gain.search), f(gain.rec), f(gain.macro)]);
     }
   }
+  for (const id of ["compare-steps", "compare-ranking"]) document.getElementById(id).replaceChildren();
+  const catalog = report.catalog.four_hour;
+  for (const [key, title] of [["A","Original catalog"],["B","Keep requests only"],["C","Recount, keep smoothing"],["D","Retune smoothing"]]) {
+    const s = catalog.stages[key];
+    appendRow("compare-steps", [key+" · "+title, fmt(s.items),fmt(s.search.n+s.rec.n),f(s.search.gain),f(s.rec.gain),f(s.gap)]);
+  }
+  const diff = catalog.contrasts["D-C"];
+  document.getElementById("compare-control").textContent = "On the same 1,058 requests, retuning changes the search minus recommendation gain by " + f(diff.change) + " nats [" + diff.family95.map(f).join(", ")+ "]. Both estimates improve, but in recommendation the pooled baseline improves more.";
+  for (const [key, scope] of [["macro","All clicks"],["catalog_macro","In catalog"]]) {
+    for (const [name, label] of [["hit","Hit@10"],["ndcg","NDCG@10"]]) {
+      const m = report.ranking[key][name];
+      appendRow("compare-ranking",[scope,label,m.pool.toFixed(6),m.task.toFixed(6),m.delta.toFixed(6),m.family95.map(v=>v.toFixed(6)).join(" to ")]);
+    }
+  }
   const four = report.eligibility.additional;
   document.getElementById("compare-difference").textContent =
     "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
-    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between item rules. The short-window interval spans zero.";
+    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between the two complete procedures. The short-window interval spans zero.";
   for (const [date, w] of Object.entries(report.days)) {
     appendRow("compare-days", [date, fmt(w.scored) + " / " + fmt(w.mapped), f(w.pool.macro),
       f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "]"]);

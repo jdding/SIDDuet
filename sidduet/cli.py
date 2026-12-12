@@ -11,6 +11,10 @@ import sys
 from sidduet import REPO_ROOT, __version__
 
 COMMANDS: dict[str, tuple[str, str]] = {
+    "compare-catalogs": (
+        "analysis/comparisons/catalog.py",
+        "Compare coverage, fixed smoothing and retuning for your own SID map.",
+    ),
     "verify-comparisons": (
         "analysis/comparisons/verify_results.py",
         "Check eligibility, daily gains, weighting and request coverage from saved aggregates.",
@@ -55,6 +59,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
 
 
 COMMAND_EXTRAS = {
+    "compare-catalogs": ("calibration", ("numpy",)),
     "calibrate": ("calibration", ("numpy",)),
     "inspect-groups": ("calibration", ("numpy",)),
     "replay-qilin": ("provider", ("numpy", "pyarrow")),

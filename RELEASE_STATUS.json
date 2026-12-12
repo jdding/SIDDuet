@@ -1,25 +1,25 @@
 {
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.5.0",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.0",
   "base_release": {
-    "commit": "c1c23def83dad124780bd14f6b5267661d45e0b9",
-    "publication_status": "public_release",
-    "release_date": "2026-12-03",
-    "release_tag": "v0.4.4",
-    "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.4",
-    "version": "0.4.4"
+    "commit": "65b6cfc291d3018bd325d62802de5b44b2c1f980",
+    "release_date": "2026-12-12",
+    "release_tag": "v0.5.0",
+    "version": "0.5.0",
+    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.5.0",
+    "publication_status": "public_tag"
   },
-  "baseline_release_commit": "c1c23def83dad124780bd14f6b5267661d45e0b9",
+  "baseline_release_commit": "65b6cfc291d3018bd325d62802de5b44b2c1f980",
   "changes": [
-    "Add paired Qilin eligibility contrasts, KuaiSAR daily event replays and aggregate checks.",
-    "Provide mapping details, weighting and selection results and a synthetic joint scoring example."
+    "Compare fixed and retuned estimators on arbitrary mapped logs.",
+    "Report clicked-item recovery on KuaiSAR with fixed candidate codes."
   ],
   "checkpoint": {
     "distribution": "optional_github_release_assets",
     "license": "CC-BY-NC-SA-4.0",
     "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "cli_version": "0.5.0",
+  "cli_version": "0.6.0",
   "cohort_sensitivity": {
     "guide": "analysis/cohort_sensitivity/README.md",
     "original_four_endpoint_family_retained": true,
@@ -71,8 +71,8 @@
     "qilin"
   ],
   "release_date": "2026-12-12",
-  "release_tag": "v0.5.0",
-  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.5.0",
+  "release_tag": "v0.6.0",
+  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.0",
   "repository_url": "https://github.com/jdding/SIDDuet",
   "schema": "sr_sid_rolemap.public_release.v1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
@@ -81,8 +81,9 @@
   "table_numbers": {
     "calibration": 2,
     "forecast": 3,
-    "target_coverage": 4
+    "click_ranking": 4
   },
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "version": "0.5.0"
+  "version": "0.6.0",
+  "catalog_guide": "docs/CATALOG_AND_RANKING.md"
 }

@@ -256,7 +256,7 @@ def _compute_synthetic_pooling(groups: list[dict]) -> dict:
 
 
 def _load_published_summaries() -> dict:
-    # Workflow 2: Published UniSAR / KuaiSAR (Table 4)
+    # Workflow 2: Published UniSAR / KuaiSAR (paired targets)
     mr = json.loads((ROOT / "reports/model_reuse/RESULTS.json").read_text(encoding="utf-8"))
     table4 = []
     for role_key, label in (("search", "Search"), ("rec", "Recommendation")):

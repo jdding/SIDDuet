@@ -1,5 +1,7 @@
 # Quickstart
 
+[Table 3 with your own map and Table 4 with KuaiSAR](docs/CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+
 Use Python 3.10+ from a SIDDuet checkout. Run the scripts from the repository root, or install the CLI there with `python3 -m pip install -e .`. The editable install lets the CLI find scripts and artifacts in the checkout. Keep generated provider data and real model outputs in a separate local directory.
 
 ## Check published results without provider logs

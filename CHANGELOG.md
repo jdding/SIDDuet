@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-12
+
+- Add compare-catalogs for arbitrary SID maps and two-window smoothing controls.
+- Recover clicked items on KuaiSAR using a fixed top-50 code list. Report full and catalog-only results in Table 4. Keep the separate UniSAR coverage example.
+- Check the four stages and ranking results from public aggregates in Python and in the browser.
+
 ## 0.5.0 — 2026-12-12
 
 - Compare eligibility rules on Qilin with a paired user bootstrap. Add a two-day event replay on KuaiSAR.

@@ -1,8 +1,10 @@
 # SIDDuet
 
-[Download v0.5.0](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.5.0) · [Quickstart](ARTIFACT_QUICKSTART.md) · [Map guide](docs/REPRESENTATION_PROTOCOL.md) · [License terms](docs/ETHICS_AND_LICENSE.md)
+[Download v0.6.0](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.0) · [Quickstart](ARTIFACT_QUICKSTART.md) · [Map guide](docs/REPRESENTATION_PROTOCOL.md) · [License terms](docs/ETHICS_AND_LICENSE.md)
 
-Should search and recommendation pool item counts inside a semantic ID? [Run the demo](https://jdding.github.io/SIDDuet/) or [check the published comparisons](analysis/comparisons/README.md). On Qilin the larger four-hour forecast gain shifts from recommendation to search when eligibility requires earlier exposure in both tasks. The number of scored requests falls from 4,719 to 1,058. You can check the arithmetic with Python alone.
+Should search and recommendation pool item counts inside a semantic ID? [Run the demo](https://jdding.github.io/SIDDuet/) or [replay the evidence](analysis/comparisons/README.md). On Qilin, recommendation still gains more from task information after restricting the catalog. Retuning on separate validation users changes which task gains more on the same 1,058 audit requests. On KuaiSAR, better exposure forecasts give no clear gain in recovering clicked items with a count retriever.
+
+**Try your own map.** [Compare four stages with one command](docs/CATALOG_AND_RANKING.md) using `sidduet compare-catalogs`. The same guide reproduces the fixed-code ranking experiment (Table 4).
 
 **Quick check.** From this directory, run the following commands with Python 3.10 or newer. No installation or provider logs are needed.
 
@@ -12,7 +14,7 @@ python3 -I -B scripts/verify_table2.py
 python3 -I -B scripts/serve_demo.py --port 8765
 ```
 
-Open the local demo at [localhost](http://127.0.0.1:8765/). The third workflow compares eligibility rules on Qilin and two days of KuaiSAR events. Table 2 covers traffic, Table 3 covers forecasts, and Table 4 covers UniSAR ranking. The [quickstart](ARTIFACT_QUICKSTART.md) describes the CLI and provider replay.
+Open the local demo at [localhost](http://127.0.0.1:8765/). The third workflow compares eligibility rules on Qilin and two days of KuaiSAR events. Table 2 covers traffic, Table 3 covers forecasts, and UniSAR coverage covers UniSAR ranking. The [quickstart](ARTIFACT_QUICKSTART.md) describes the CLI and provider replay.
 
 ## Which data do you have?
 
@@ -29,7 +31,7 @@ See [what the release supports](docs/RESOURCE_CAPABILITIES.md) for package-only,
 The [browser demo](https://jdding.github.io/SIDDuet/) uses a pinned Pyodide runtime. It runs synthetic examples and recomputes comparisons from public aggregates.
 
 - **Workflow 1:** Computes per-group allocation JSD, interactive member share bars, band-matched and exact-total count-matched permutation references on the synthetic fixture, and runs `scripts/verify_table2.py` live on the 1,999 saved Monte Carlo draw means.
-- **Workflow 2:** Computes paired-target coverage and both NDCG@10 scores on the same synthetic candidate sets, alongside the archived UniSAR/KuaiSAR coverage summary (Table 4).
+- **Workflow 2:** Computes paired-target coverage and both NDCG@10 scores on the same synthetic candidate sets, alongside the archived UniSAR/KuaiSAR coverage summary (paired targets).
 - **Workflow 3:** Scores pooled, separate, and shrinkage rules on held-out synthetic counts with fixed smoothing strengths. The Qilin summaries show pooled loss minus the loss of the task-conditioned rule selected on tuning users.
 
 The browser worker verifies study files against `PACKAGE_MANIFEST.json`. The local Python demo checks a temporary copy before running.

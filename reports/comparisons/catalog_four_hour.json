@@ -1,0 +1,194 @@
+{
+  "stages": {
+    "A": {
+      "items": 20540,
+      "search": {
+        "n": 1524,
+        "pool": 1.7543561360975735,
+        "task": 1.752721143241898,
+        "gain": 0.0016349928556753657
+      },
+      "rec": {
+        "n": 3195,
+        "pool": 1.7682665514648623,
+        "task": 1.7528944107832187,
+        "gain": 0.015372140681643609
+      },
+      "gap": -0.013737147825968243
+    },
+    "B": {
+      "items": 20540,
+      "search": {
+        "n": 401,
+        "pool": 1.7216641437283238,
+        "task": 1.692035454244047,
+        "gain": 0.02962868948427677
+      },
+      "rec": {
+        "n": 657,
+        "pool": 1.6282044353307097,
+        "task": 1.598505620030918,
+        "gain": 0.02969881529979168
+      },
+      "gap": -7.012581551490982e-05
+    },
+    "C": {
+      "items": 6217,
+      "search": {
+        "n": 401,
+        "pool": 1.1147459572618001,
+        "task": 1.0959244667441552,
+        "gain": 0.018821490517644923
+      },
+      "rec": {
+        "n": 657,
+        "pool": 1.0075009733761304,
+        "task": 0.9780369590251438,
+        "gain": 0.029464014350986667
+      },
+      "gap": -0.010642523833341744
+    },
+    "D": {
+      "items": 6217,
+      "search": {
+        "n": 401,
+        "pool": 1.0054366623520152,
+        "task": 0.9845416861705055,
+        "gain": 0.020894976181509706
+      },
+      "rec": {
+        "n": 657,
+        "pool": 0.9024250736198732,
+        "task": 0.8950936631619157,
+        "gain": 0.007331410457957488
+      },
+      "gap": 0.013563565723552218
+    }
+  },
+  "contrasts": {
+    "D-A": {
+      "change": 0.02730071354952046,
+      "factor": 2,
+      "family95": [
+        0.014084918072642769,
+        0.04096699991579199
+      ]
+    },
+    "C-A": {
+      "change": 0.0030946239926264996,
+      "factor": 4,
+      "family95": [
+        -0.0053016544517342345,
+        0.011954597547452069
+      ]
+    },
+    "D-C": {
+      "change": 0.02420608955689396,
+      "factor": 4,
+      "family95": [
+        0.01093966973665317,
+        0.0382007979127246
+      ]
+    }
+  },
+  "bootstrap": {
+    "draws": 10000,
+    "valid": 10000,
+    "seed": 12121,
+    "users": 2373,
+    "unit": "user",
+    "fixed_fits": true,
+    "windows": 2
+  },
+  "schema": "sidduet.catalog.v1",
+  "depth": 2,
+  "catalog_validation": {
+    "blind": {
+      "kind": "pooled",
+      "alpha": 100.0,
+      "validation": {
+        "search": 1.7557332113710507,
+        "rec": 1.7617024874215679,
+        "macro": 1.7587178493963092
+      }
+    },
+    "aware": {
+      "kind": "shrinkage",
+      "beta": 100.0,
+      "validation": {
+        "search": 1.753771853061246,
+        "rec": 1.7434027774343155,
+        "macro": 1.7485873152477809
+      }
+    }
+  },
+  "restricted_validation": {
+    "blind": {
+      "kind": "pooled",
+      "alpha": 1.0,
+      "validation": {
+        "search": 1.0533767459105734,
+        "rec": 0.9558668411838998,
+        "macro": 1.0046217935472366
+      }
+    },
+    "aware": {
+      "kind": "shrinkage",
+      "beta": 10.0,
+      "validation": {
+        "search": 1.0445008258722634,
+        "rec": 0.952803159543416,
+        "macro": 0.9986519927078397
+      }
+    }
+  },
+  "full_coverage": {
+    "search": {
+      "source_requests": 5297,
+      "mapped_requests": 1637,
+      "scored_requests": 1524,
+      "singleton_only_requests": 113,
+      "no_mapped_requests": 3660,
+      "mapped_member_appearances": 3737,
+      "collision_member_appearances": 3336
+    },
+    "rec": {
+      "source_requests": 10622,
+      "mapped_requests": 3508,
+      "scored_requests": 3195,
+      "singleton_only_requests": 313,
+      "no_mapped_requests": 7114,
+      "mapped_member_appearances": 5905,
+      "collision_member_appearances": 5144
+    }
+  },
+  "restricted_coverage": {
+    "search": {
+      "source_requests": 5297,
+      "mapped_requests": 535,
+      "scored_requests": 401,
+      "singleton_only_requests": 134,
+      "no_mapped_requests": 4762,
+      "mapped_member_appearances": 943,
+      "collision_member_appearances": 646
+    },
+    "rec": {
+      "source_requests": 10622,
+      "mapped_requests": 1067,
+      "scored_requests": 657,
+      "singleton_only_requests": 410,
+      "no_mapped_requests": 9555,
+      "mapped_member_appearances": 1275,
+      "collision_member_appearances": 747
+    }
+  },
+  "grid": [
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0
+  ],
+  "unit": "nats per scored request",
+  "gap": "search gain minus recommendation gain"
+}

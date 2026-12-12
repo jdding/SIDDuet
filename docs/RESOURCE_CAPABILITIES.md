@@ -1,5 +1,7 @@
 # What the release supports
 
+[Table 3 with your own map and Table 4 with KuaiSAR](CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+
 SIDDuet is software for joining task observations to supplied code maps. The release includes runnable synthetic inputs, aggregate references and the approved Qilin catalog exports. Real observation rows and request losses must be reconstructed locally or supplied by the user.
 
 | Inputs available | Executable use | Additional requirements |

@@ -1,5 +1,7 @@
 # Analyze your own catalog
 
+[Table 3 with your own map and Table 4 with KuaiSAR](CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+
 Run SIDDuet inside the environment that holds your data. The basic workflow needs a task-specific count table and, for code-group analysis, a mapping over the same item keys. It does not require uploading logs or retraining a recommender.
 
 If your table already uses the canonical count schema, pass it and a SID map directly to [`sidduet inspect-groups`](COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups). It reports exact coverage and exports high-JSD groups, including each leader’s counts and shares in both tasks, for local human inspection.

@@ -41,6 +41,14 @@ class ComparisonTests(unittest.TestCase):
                                          cwd=ROOT, text=True)
         result = json.loads(output)
         self.assertEqual(result, API["report"]())
+        steps = result["catalog"]["four_hour"]["stages"]
+        self.assertLess(steps["C"]["gap"],0)
+        self.assertGreater(steps["D"]["gap"],0)
+        self.assertEqual(sum(steps["B"][k]["n"] for k in ("search","rec")),1058)
+        rank = result["ranking"]
+        self.assertEqual(sum(v["all"]["events"] for v in rank["combined"].values()),755179)
+        self.assertEqual(sum(v["changed"]["events"] for v in rank["combined"].values()),371)
+        self.assertAlmostEqual(rank["macro"]["ndcg"]["delta"],.00003724598)
         grid = result["grid"]
         self.assertEqual((grid["groups"], grid["items"]), (3462, 96332))
         self.assertEqual((grid["small_groups"], grid["small_items"]), (1473, 4524))
@@ -84,10 +92,10 @@ class ComparisonTests(unittest.TestCase):
         for f in ("CITATION.cff", "pyproject.toml", "sidduet/__init__.py"):
             self.assertIn(version, (ROOT / f).read_text())
         self.assertEqual(release["table_numbers"]["forecast"], 3)
-        self.assertEqual(release["table_numbers"]["target_coverage"], 4)
+        self.assertEqual(release["table_numbers"]["click_ranking"], 4)
         for page in ("index.html", "demo/index.html"):
             text = (ROOT / page).read_text()
             self.assertIn("Table 3", text)
             self.assertIn("Table 4", text)
-            for target in ("compare-weight", "compare-reach", "compare-cohort", "compare-days"):
+            for target in ("compare-weight", "compare-reach", "compare-cohort", "compare-days", "compare-steps", "compare-ranking"):
                 self.assertEqual(text.count('id="' + target + '"'), 1)

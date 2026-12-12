@@ -10,7 +10,7 @@ import math
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports/comparisons"
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 
 
 def expected_reach(histogram, n, k):
@@ -154,8 +154,48 @@ def daily():
     return record["days"]
 
 
+def catalog_checks():
+    result = {}
+    for window, old in (("short", "first"), ("four_hour", "additional")):
+        record = load(REPORT / ("catalog_" + window + ".json"))
+        previous = load(REPORT / "eligibility.json")[old]
+        table = record["stages"]
+        for name, row in table.items():
+            for role in ["search", "rec"]:
+                cell = row[role]
+                gain = cell["pool"] - cell["task"]
+                check(math.isclose(cell["gain"], gain, abs_tol=1e-12), role)
+                if name in ("A","D"):
+                    check(math.isclose(previous["gain"][int(name=="D")][role], gain, abs_tol=1e-12), name)
+                if name != "A":
+                    check(cell["n"] == table["D"][role]["n"], "paired requests")
+            gap = row["search"]["gain"] - row["rec"]["gain"]
+            check(math.isclose(gap, row["gap"], abs_tol=1e-12), name)
+        for key, ci in record["contrasts"].items():
+            hi, lo = key.split("-")
+            check(math.isclose(table[hi]["gap"] - table[lo]["gap"], ci["change"], abs_tol=1e-12), key)
+        result[window] = dict(stages=table, contrasts=record["contrasts"])
+    return result
+
+
+def rank_checks():
+    study = load(REPORT / "rank_clicks.json")
+    for name, scope in [("macro","all"), ("catalog_macro","catalog")]:
+        for metric, vals in study[name].items():
+            for side in ("pool","task"):
+                per_role = []
+                for role in ("search","rec"):
+                    daily = [study["daily"][role+"-"+d][scope] for d in ("29","30")]
+                    n = sum(v["events"] for v in daily)
+                    check(n == study["combined"][role][scope]["events"], role)
+                    per_role.append(math.fsum(v[metric][side]*v["events"] for v in daily)/n)
+                check(math.isclose(vals[side],fmean(per_role),abs_tol=1e-12), metric)
+            check(math.isclose(vals["task"]-vals["pool"],vals["delta"],abs_tol=1e-12),metric)
+    return {k:study[k] for k in ("combined","macro","catalog_macro")}
+
+
 def report():
-    return dict(version=VERSION, eligibility=eligibility(), days=daily(),
+    return dict(version=VERSION, catalog=catalog_checks(), ranking=rank_checks(), eligibility=eligibility(), days=daily(),
                 grid=weighting(), gensar=forecasts())
 
 

@@ -19,7 +19,7 @@ af = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(af)
 
 
-def cached_fit(tr, va, m):
+def cached_fit(tr, va, m, kinds=None):
     counts, totals = af.count_training(tr, m)
     mass = counts.sum(axis=1)
     balanced = (
@@ -42,6 +42,8 @@ def cached_fit(tr, va, m):
                     validation=af.summarize_losses(af.request_losses(va, probs), va),
                 )
             )
+    if kinds:
+        blind = [v for v in blind if v["kind"] == kinds[0]]
     b = af.choose(blind)
     aware = []
     for alpha in af.GRID:
@@ -73,6 +75,8 @@ def cached_fit(tr, va, m):
             validation=b["validation"],
         )
     )
+    if kinds:
+        aware = [v for v in aware if v["kind"] == kinds[1]]
     a = af.choose(aware, aware=True)
     for model in [b, a]:
         af.verify_probabilities(model["probabilities"], m)

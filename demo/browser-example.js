@@ -12,10 +12,24 @@ function renderComparisons(report, appendRow) {
         f(gain.search), f(gain.rec), f(gain.macro)]);
     }
   }
+  for (const id of ["compare-steps", "compare-ranking"]) document.getElementById(id).replaceChildren();
+  const catalog = report.catalog.four_hour;
+  for (const [key, title] of [["A","Original catalog"],["B","Keep requests only"],["C","Recount, keep smoothing"],["D","Retune smoothing"]]) {
+    const s = catalog.stages[key];
+    appendRow("compare-steps", [key+" · "+title, fmt(s.items),fmt(s.search.n+s.rec.n),f(s.search.gain),f(s.rec.gain),f(s.gap)]);
+  }
+  const diff = catalog.contrasts["D-C"];
+  document.getElementById("compare-control").textContent = "On the same 1,058 requests, retuning changes the search minus recommendation gain by " + f(diff.change) + " nats [" + diff.family95.map(f).join(", ")+ "]. Both estimates improve, but in recommendation the pooled baseline improves more.";
+  for (const [key, scope] of [["macro","All clicks"],["catalog_macro","In catalog"]]) {
+    for (const [name, label] of [["hit","Hit@10"],["ndcg","NDCG@10"]]) {
+      const m = report.ranking[key][name];
+      appendRow("compare-ranking",[scope,label,m.pool.toFixed(6),m.task.toFixed(6),m.delta.toFixed(6),m.family95.map(v=>v.toFixed(6)).join(" to ")]);
+    }
+  }
   const four = report.eligibility.additional;
   document.getElementById("compare-difference").textContent =
     "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
-    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between item rules. The short-window interval spans zero.";
+    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between the two complete procedures. The short-window interval spans zero.";
   for (const [date, w] of Object.entries(report.days)) {
     appendRow("compare-days", [date, fmt(w.scored) + " / " + fmt(w.mapped), f(w.pool.macro),
       f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "]"]);
