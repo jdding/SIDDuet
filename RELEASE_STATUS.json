@@ -1,31 +1,49 @@
 {
-  "schema": "sr_sid_rolemap.public_release.v1",
-  "version": "0.4.4",
-  "release_tag": "v0.4.4",
-  "repository_url": "https://github.com/jdding/SIDDuet",
-  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.4",
-  "publication_status": "public_release",
-  "release_date": "2026-12-03",
-  "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "scientific_reproduction_status": "historical_v028_results_preserved_and_table2_adapted_maps_released",
-  "reconstructed_datasets": [
-    "kuaisar",
-    "qilin"
+  "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.5.0",
+  "base_release": {
+    "commit": "c1c23def83dad124780bd14f6b5267661d45e0b9",
+    "publication_status": "public_release",
+    "release_date": "2026-12-03",
+    "release_tag": "v0.4.4",
+    "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.4",
+    "version": "0.4.4"
+  },
+  "baseline_release_commit": "c1c23def83dad124780bd14f6b5267661d45e0b9",
+  "changes": [
+    "Add paired Qilin eligibility contrasts, KuaiSAR daily event replays and aggregate checks.",
+    "Provide mapping details, weighting and selection results and a synthetic joint scoring example."
   ],
-  "reconstructed_common_items": 118269,
-  "local_demo_command": "sidduet demo --port 8765",
   "checkpoint": {
     "distribution": "optional_github_release_assets",
-    "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json",
-    "license": "CC-BY-NC-SA-4.0"
+    "license": "CC-BY-NC-SA-4.0",
+    "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "license_scope": {
-    "own_code": "MIT",
-    "documentation_and_aggregates": "CC-BY-4.0",
-    "Qilin_exports": "Apache-2.0",
-    "KuaiSAR_derived_maps": "CC-BY-NC-SA-4.0",
-    "checkpoint": "CC-BY-NC-SA-4.0"
+  "cli_version": "0.5.0",
+  "cohort_sensitivity": {
+    "guide": "analysis/cohort_sensitivity/README.md",
+    "original_four_endpoint_family_retained": true,
+    "posthoc": true,
+    "results": "reports/cohort_sensitivity/RESULTS.json"
   },
+  "comparison_guide": "analysis/comparisons/README.md",
+  "comparison_replay": "python3 -I -B analysis/comparisons/verify_results.py",
+  "content_embedding_sensitivity": {
+    "builder": "scripts/build_content_only_maps.py",
+    "report": "reports/content_embedding_sensitivity/README.md",
+    "results": "reports/content_embedding_sensitivity/RESULTS.json"
+  },
+  "count_reference_precision": {
+    "comparisons": 12,
+    "draws_per_reference": 1999,
+    "leader_and_weighting_summary": "reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv",
+    "observed_statistics_unchanged": true,
+    "reference_families": "two separate families of six",
+    "replay": "analysis/diagnostic_extension_20261019/protocols/MC1999_PRECISION.md",
+    "report": "reports/diagnostics_mc1999_20261020/README.md",
+    "table_verifier": "scripts/verify_table2.py"
+  },
+  "demo_execution": "pinned Pyodide, actual Python source, ranked collision groups and leader shares, live paired-target coverage slices, fixed-strength smoothing rules, and live verify_table2.py, no upload",
   "excluded": [
     "raw/provider data",
     "user/query/request rows",
@@ -35,44 +53,36 @@
     "internal review records"
   ],
   "hosted_live_demo": "https://jdding.github.io/SIDDuet/",
-  "demo_execution": "pinned Pyodide, actual Python source, ranked collision groups and leader shares, live paired-target coverage slices, fixed-strength smoothing rules, and live verify_table2.py, no upload",
-  "baseline_release_commit": "9038e8d073d4f17901a79c23cc22e9eb080eeb99",
-  "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "changes": [
-    "Update the software citation and Python package metadata to credit Jiandong Ding, Tiandeng Wu, Shengli Cai, Qianwen Yang, Wanshan Yang, and Luwei Cong, in that order."
-  ],
-  "count_reference_precision": {
-    "draws_per_reference": 1999,
-    "comparisons": 12,
-    "reference_families": "two separate families of six",
-    "observed_statistics_unchanged": true,
-    "report": "reports/diagnostics_mc1999_20261020/README.md",
-    "leader_and_weighting_summary": "reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv",
-    "replay": "analysis/diagnostic_extension_20261019/protocols/MC1999_PRECISION.md",
-    "table_verifier": "scripts/verify_table2.py"
+  "license_scope": {
+    "KuaiSAR_derived_maps": "CC-BY-NC-SA-4.0",
+    "Qilin_exports": "Apache-2.0",
+    "checkpoint": "CC-BY-NC-SA-4.0",
+    "documentation_and_aggregates": "CC-BY-4.0",
+    "own_code": "MIT"
   },
-  "content_embedding_sensitivity": {
-    "builder": "scripts/build_content_only_maps.py",
-    "report": "reports/content_embedding_sensitivity/README.md",
-    "results": "reports/content_embedding_sensitivity/RESULTS.json"
-  },
+  "local_demo_command": "sidduet demo --port 8765",
   "name": "SIDDuet",
   "previous_display_name": "RoleMap",
-  "cohort_sensitivity": {
-    "guide": "analysis/cohort_sensitivity/README.md",
-    "results": "reports/cohort_sensitivity/RESULTS.json",
-    "posthoc": true,
-    "original_four_endpoint_family_retained": true
-  },
-  "base_release": {
-    "version": "0.4.3",
-    "release_tag": "v0.4.3",
-    "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.4.3",
-    "release_date": "2026-11-30",
-    "publication_status": "public_release",
-    "commit": "9038e8d073d4f17901a79c23cc22e9eb080eeb99"
-  },
-  "scientific_results_recomputed": false,
+  "publication_status": "public_tag",
   "qilin_calibration_example": "scripts/replay_qilin_calibration.py",
-  "table2_adapted_replay": "scripts/replay_table2.py"
+  "reconstructed_common_items": 118269,
+  "reconstructed_datasets": [
+    "kuaisar",
+    "qilin"
+  ],
+  "release_date": "2026-12-12",
+  "release_tag": "v0.5.0",
+  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.5.0",
+  "repository_url": "https://github.com/jdding/SIDDuet",
+  "schema": "sr_sid_rolemap.public_release.v1",
+  "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
+  "scientific_results_recomputed": false,
+  "table2_adapted_replay": "scripts/replay_table2.py",
+  "table_numbers": {
+    "calibration": 2,
+    "forecast": 3,
+    "target_coverage": 4
+  },
+  "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
+  "version": "0.5.0"
 }

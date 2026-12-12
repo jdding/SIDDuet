@@ -256,12 +256,12 @@ def _compute_synthetic_pooling(groups: list[dict]) -> dict:
 
 
 def _load_published_summaries() -> dict:
-    # Workflow 2: Published UniSAR / KuaiSAR (Table 3)
+    # Workflow 2: Published UniSAR / KuaiSAR (Table 4)
     mr = json.loads((ROOT / "reports/model_reuse/RESULTS.json").read_text(encoding="utf-8"))
-    table3 = []
+    table4 = []
     for role_key, label in (("search", "Search"), ("rec", "Recommendation")):
         r = mr["roles"][role_key]
-        table3.append(
+        table4.append(
             {
                 "task": label,
                 "covered_requests": r["covered_requests"],
@@ -273,7 +273,7 @@ def _load_published_summaries() -> dict:
             }
         )
 
-    # Workflow 3: Published Qilin two-window pooling (Table 4)
+    # Workflow 3: Published Qilin two-window pooling (Table 3)
     tw = json.loads(
         (
             ROOT
@@ -288,11 +288,11 @@ def _load_published_summaries() -> dict:
         ("gaoq_depth2", "GAOQ · Prefix (2)"),
     ]
     by_key = {(r["name"], r["window"]): r for r in tw["results"]}
-    table4 = []
+    table3 = []
     for name, label in view_labels:
         w1 = by_key[(name, "original")]
         w2 = by_key[(name, "shared")]
-        table4.append(
+        table3.append(
             {
                 "view": label,
                 "primary": bool(w1["primary"]),
@@ -304,7 +304,7 @@ def _load_published_summaries() -> dict:
                 "second_requests": w2["scored_requests"],
             }
         )
-    table4.append(
+    table3.append(
         {
             "view": "GAOQ · Full (3), control",
             "primary": False,
@@ -329,7 +329,7 @@ def _load_published_summaries() -> dict:
             }
         )
 
-    return {"table3": table3, "table4": table4, "cohort_sensitivity": cohort_sens}
+    return {"table4": table4, "table3": table3, "cohort_sensitivity": cohort_sens}
 
 
 def run_example() -> dict:
@@ -462,6 +462,7 @@ def run_example() -> dict:
         workflow1 = _compute_workflow1(output / "counts.csv", ROOT / "samples/synthetic_sid_map.csv")
         pooling_synth = _compute_synthetic_pooling(workflow1["groups"])
         published = _load_published_summaries()
+        compare = runpy.run_path(str(ROOT / "analysis/comparisons/verify_results.py"))["report"]()
 
         if workflow1["common_items"] != 8 or coverage["join_coverage"] != 1.0:
             raise ValueError("synthetic item or map coverage differs from the fixture")
@@ -470,7 +471,8 @@ def run_example() -> dict:
 
         return {
             "status": "pass",
-            "version": "0.4.4",
+            "version": compare["version"],
+            "comparisons": compare,
             "synthetic": True,
             "workflow1": workflow1,
             "table2": table2_rows,
@@ -479,9 +481,9 @@ def run_example() -> dict:
                 for key in ("topology_items", "joined_items", "join_coverage", "unique_sid_count")
             },
             "metrics": metrics,
-            "table3": published["table3"],
-            "pooling_synthetic": pooling_synth,
             "table4": published["table4"],
+            "pooling_synthetic": pooling_synth,
+            "table3": published["table3"],
             "cohort_sensitivity": published["cohort_sensitivity"],
             "steps": steps,
             "python": sys.version.split()[0],

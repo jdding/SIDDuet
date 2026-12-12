@@ -28,10 +28,10 @@ Provider and preprocessing references:
 
 ## Approved minimal catalog exports
 
-Two minimal catalog-key-to-code directories are included so all seven Table 2 rows, the Table 4 temporal replays, and the content-only embedding sensitivity check can be independently rebuilt from provider files without releasing raw logs or dense embeddings:
+Two minimal catalog-key-to-code directories are included so the seven behavior-based rows of Table 2, the temporal replays, and the content-only embedding sensitivity check can be independently rebuilt from provider files without releasing raw logs or dense embeddings:
 
 1. [data/native_exports](../data/native_exports/README.md): three 20,540-item Qilin native code maps (`gensar_semantic.csv`, `gensar_collaborative.csv`, `gaoq_complete.csv`) and item-ID-only cohort under Qilin Apache-2.0 terms.
-2. [data/adapted_maps](../data/adapted_maps/README.md): six minimal gzipped adapted maps (`GRID`, `RQ-VAE`, `ReSID-GAOQ`) plus two zero-behavior content/metadata-only sensitivity maps (`content-rq`) containing only `dataset,item_id,sid`. Qilin maps retain Apache-2.0; KuaiSAR maps retain KuaiSAR's CC BY-NC-SA 4.0 ShareAlike terms and attribution.
+2. [data/adapted_maps](../data/adapted_maps/README.md): six minimal gzipped adapted maps (`GRID`, `residual k-means`, `ReSID-GAOQ`) plus two zero-behavior content/metadata-only sensitivity maps (`content-rq`) containing only `dataset,item_id,sid`. Qilin maps retain Apache-2.0; KuaiSAR maps retain KuaiSAR's CC BY-NC-SA 4.0 ShareAlike terms and attribution.
 
 None of these files contain request, user, session, query, trajectory, count, contextual-label, raw-metadata, or embedding data. Raw logs, full topology joins, and upstream implementation source code remain excluded.
 

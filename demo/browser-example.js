@@ -1,3 +1,43 @@
+function renderComparisons(report, appendRow) {
+  const fmt = n => n.toLocaleString("en-US");
+  const percent = x => (100*x).toFixed(2) + "%";
+  document.getElementById("compare-weight").replaceChildren();
+  document.getElementById("compare-reach").replaceChildren();
+  for (const id of ["compare-cohort", "compare-days"]) document.getElementById(id).replaceChildren();
+  const f = x => x.toFixed(4);
+  for (const [label, w] of [["91 min", report.eligibility.first], ["4 h", report.eligibility.additional]]) {
+    for (const [i, rule] of ["Full paired", "Both tasks before cutoff"].entries()) {
+      const gain = w.gain[i], counts = w.requests[i];
+      appendRow("compare-cohort", [label, rule, fmt(counts.search + counts.rec),
+        f(gain.search), f(gain.rec), f(gain.macro)]);
+    }
+  }
+  const four = report.eligibility.additional;
+  document.getElementById("compare-difference").textContent =
+    "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
+    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between item rules. The short-window interval spans zero.";
+  for (const [date, w] of Object.entries(report.days)) {
+    appendRow("compare-days", [date, fmt(w.scored) + " / " + fmt(w.mapped), f(w.pool.macro),
+      f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "]"]);
+  }
+  const grid = report.grid;
+  for (const [label, mode] of [["Equal", "equal_group"], ["Item count", "item_weighted"], ["Traffic", "observation_weighted"]]) {
+    const m = grid.modes[mode];
+    appendRow("compare-weight", [label, percent(m.observed), percent(m.exact),
+      m.two_sided_p.toFixed(3), m.jsd.toFixed(3), m.exact_jsd.toFixed(3)]);
+  }
+  document.getElementById("compare-small").textContent =
+    "Codes with two to five members account for " + percent(grid.small_groups/grid.groups) +
+    " of shared codes and " + percent(grid.small_items/grid.items) +
+    " of their items. In these groups the disjoint-leader rate is " + percent(grid.small_observed) +
+    " versus " + percent(grid.small_exact) + " under the exact shuffle. Mean JSD is below the reference for all three weighting schemes.";
+  for (const [label, w] of [["91 min", report.gensar.first], ["4 h", report.gensar.additional]]) {
+    appendRow("compare-reach", [label, fmt(w.groups) + " / " + fmt(w.eligible), fmt(w.requests),
+      fmt(w.high), w.random.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      w.gain_millinat.toFixed(3) + " [" + w.ci_millinat.map(v => v.toFixed(3)).join(", ") + "]"]);
+  }
+}
+
 const runButton = document.getElementById("run");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
@@ -90,10 +130,11 @@ if (groupSelect) {
 
 function render(result) {
   lastResult = result;
+  renderComparisons(result.comparisons, addRow);
   for (const id of [
     "wf1-groups", "wf1-cal", "wf1-table2",
-    "wf2-synth-metrics", "wf2-table3",
-    "wf3-synth", "wf3-table4", "wf3-cohort", "steps",
+    "wf2-synth-metrics", "wf2-table4",
+    "wf3-synth", "wf3-table3", "wf3-cohort", "steps",
   ]) {
     document.getElementById(id).replaceChildren();
   }
@@ -142,7 +183,7 @@ function render(result) {
   ]);
 
   const dsNames = {kuaisar: "KuaiSAR", qilin: "Qilin"};
-  const mapNames = {"grid": "GRID", "rq-vae": "RQ-VAE", "resid-gaoq": "ReSID-GAOQ"};
+  const mapNames = {"grid": "GRID", "rq-vae": "Behavior RQ", "resid-gaoq": "ReSID-GAOQ"};
   for (const row of result.table2) {
     addRow("wf1-table2", [
       dsNames[row.dataset] || row.dataset,
@@ -164,8 +205,8 @@ function render(result) {
       m.covered_ndcg10 === null ? "—" : fixed(m.covered_ndcg10),
     ]);
   }
-  for (const row of result.table3) {
-    addRow("wf2-table3", [
+  for (const row of result.table4) {
+    addRow("wf2-table4", [
       row.task,
       `${row.covered_requests.toLocaleString("en-US")} / ${row.total_requests.toLocaleString("en-US")} (${fixed(row.paired_coverage_pct, 2)}%)`,
       fixed(row.full_ndcg10, 3),
@@ -190,11 +231,11 @@ function render(result) {
   }
 
   const fmtCell = (delta, ci) => `${fixed(delta, 3)} [${fixed(ci[0], 3)}, ${fixed(ci[1], 3)}]`;
-  for (const row of result.table4) {
+  for (const row of result.table3) {
     if (row.control) {
-      addRow("wf3-table4", [row.view, "— (collision-free)", "— (collision-free)"]);
+      addRow("wf3-table3", [row.view, "— (collision-free)", "— (collision-free)"]);
     } else {
-      addRow("wf3-table4", [
+      addRow("wf3-table3", [
         row.view,
         fmtCell(row.first_delta_mnats, row.first_ci_mnats),
         fmtCell(row.second_delta_mnats, row.second_ci_mnats),

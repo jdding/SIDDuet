@@ -8,31 +8,106 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Avenir Next","Trebuchet MS",sans-serif}main{max-width:1100px;margin:34px auto;padding:0 28px 50px}header{border-top:5px solid var(--accent);padding-top:17px}.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700}h1{font:normal clamp(26px,4vw,38px)/1.15 Georgia,serif;margin:12px 0}h2{font:normal 21px/1.25 Georgia,serif;margin:24px 0 11px}p{margin:8px 0}.lede{max-width:80ch;color:var(--muted)}.notice{padding:13px 16px;background:#edf2e9;border-left:3px solid var(--accent);margin:22px 0 17px;font-size:14px}.notice strong{display:block}.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.action{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:19px 0 24px}button{border:0;border-radius:3px;background:var(--accent);color:white;padding:11px 18px;font:700 15px "Avenir Next","Trebuchet MS",sans-serif;cursor:pointer}button:hover{background:#103f37}button:focus-visible{outline:3px solid #bb8a2a;outline-offset:3px}button:disabled{opacity:.65;cursor:wait}#status{font-size:14px;color:var(--muted)}#status.error{color:#9a3d29}.results{border-top:1px solid var(--line);padding-top:22px}.pair{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;margin-top:18px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}caption{text-align:left;color:var(--muted);font-size:13px;margin-bottom:8px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th{font-size:12px;font-weight:700;color:var(--muted);border-top:1px solid var(--ink)}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#f0f2ed}.note{font-size:12px;color:var(--muted);margin-top:8px}details{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:13px}summary{cursor:pointer;font-weight:700}#checks{columns:2;list-style:none;padding-left:0;color:var(--muted)}#checks li{break-inside:avoid;padding:4px 0;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:740px){main{padding:0 16px}.pair{grid-template-columns:1fr;gap:20px}#checks{columns:1}th,td{padding:7px}}
 </style>
 <main>
-<header><div class="eyebrow">SIDDuet / v0.4.4 local demo</div>
+<header><div class="eyebrow">SIDDuet / v0.5.0 local demo</div>
 <h1>Semantic IDs across Search and Recommendation</h1>
-<p class="lede">Run an isolated local verification of all three SIDDuet diagnostic workflows: shared-code allocation calibration, paired-target prediction coverage, and pooled versus task-conditioned exposure forecasting.</p></header>
-<aside class="notice"><strong>Local isolated verification · SIDDuet v0.4.4</strong>Each run copies the manifest-verified files to a fresh temporary directory, checks SHA-256 integrity, runs three synthetic examples, and checks the six main Table 2 rows from saved draws.
+<p class="lede">Run the examples locally. Compare three ways to weight shared codes, then see how often a group selection rule reaches a request and whether it improves the forecast.</p></header>
+<aside class="notice"><strong>Local replay · SIDDuet v0.5.0</strong>Each run copies the manifest-verified files to a fresh temporary directory, checks SHA-256 integrity, runs three synthetic examples and checks the published counts, eligibility contrasts and daily gains.
 <p class="meta" id="metadata">Reading release state…</p></aside>
 <div class="action"><button id="run" type="button">Run all three workflows</button><span id="status" role="status" aria-live="polite">Ready. Each run uses a fresh temporary copy.</span></div>
 <section class="results" id="results" hidden>
 <h2>1. Shared-code allocation &amp; Table 2 verification</h2>
 <div class="scroll"><table><caption><span id="map-coverage"></span> Upper-tail human inspection with <code>sidduet inspect-groups</code>. Percentiles use all collision groups. Leader counts and shares are shown for search (S) and recommendation (R).</caption><thead><tr><th scope="col">Rank (percentile)</th><th scope="col">Code</th><th scope="col">Items</th><th scope="col">Search obs</th><th scope="col">Rec. obs</th><th scope="col">Allocation JSD</th><th scope="col">Search leader</th><th scope="col">Rec. leader</th><th scope="col">Disjoint</th></tr></thead><tbody id="groups"></tbody></table></div>
-<div class="scroll" style="margin-top:18px"><table><caption>Six main Table 2 rows from <code>scripts/verify_table2.py</code>. The GenSAR prefix row uses the Qilin provider-input replay.</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Input mapping</th><th scope="col">Groups</th><th scope="col">Observed JSD</th><th scope="col">Band-matched</th><th scope="col">Exact-total</th><th scope="col">Disjoint leaders</th></tr></thead><tbody id="table2"></tbody></table></div>
+<div class="scroll" style="margin-top:18px"><table><caption>Six adapted Table 2 rows from <code>scripts/verify_table2.py</code>. The GenSAR prefix row uses the Qilin provider-input replay.</caption><thead><tr><th scope="col">Dataset</th><th scope="col">Input mapping</th><th scope="col">Groups</th><th scope="col">Observed JSD</th><th scope="col">Band-matched</th><th scope="col">Exact-total</th><th scope="col">Disjoint leaders</th></tr></thead><tbody id="table2"></tbody></table></div>
+<h3>KuaiSAR · How much does weighting matter?</h3>
+<div class="scroll">
+  <table>
+    <caption>KuaiSAR · How often do the two tasks have no common leader? All rows use one short GRID run (two updates per level) and 1,999 exact-total shuffles.</caption>
+    <thead><tr><th scope="col">Weight per code</th><th scope="col">Observed</th><th scope="col">Reference</th><th scope="col">Two-sided p</th><th scope="col">JSD</th><th scope="col">Ref. JSD</th></tr></thead>
+    <tbody id="compare-weight"></tbody>
+  </table>
+</div>
+<p id="compare-small" class="note"></p>
 <h2>2. Prediction coverage &amp; ranking</h2>
 <div class="pair"><section><div class="scroll"><table><caption>Live paired-target coverage and ranking on the same synthetic candidate scores.</caption><thead><tr><th scope="col">Task</th><th scope="col">Paired / all requests</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="metrics"></tbody></table></div></section>
-<section><div class="scroll"><table><caption>Published UniSAR / KuaiSAR summary (Table 3).</caption><thead><tr><th scope="col">Task</th><th scope="col">Coverage</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="table3"></tbody></table></div></section></div>
+<section><div class="scroll"><table><caption>UniSAR / KuaiSAR summary (Table 4).</caption><thead><tr><th scope="col">Task</th><th scope="col">Coverage</th><th scope="col">Full NDCG@10</th><th scope="col">Covered NDCG@10</th></tr></thead><tbody id="table4"></tbody></table></div></section></div>
 <h2>3. Temporal pooling comparison</h2>
 <div class="scroll"><table>
   <caption>Three smoothing rules with fixed strengths, scored on the same held-out share of synthetic counts (nats).</caption>
   <thead><tr><th scope="col">Rule</th><th scope="col">Macro log-loss</th><th scope="col">Search log-loss</th><th scope="col">Rec. log-loss</th></tr></thead>
   <tbody id="synthetic-pooling"></tbody>
 </table></div>
-<div class="scroll"><table><caption>Published Qilin Table 4. Loss for pooling minus the selected task-conditioned rule (10<sup>−3</sup> nats). GAOQ Prefix (2) selects shrinkage in both windows.</caption><thead><tr><th scope="col">Code view</th><th scope="col">First (~91 min)</th><th scope="col">Additional (4 h)</th></tr></thead><tbody id="table4"></tbody></table></div>
+<div class="scroll"><table><caption>Qilin Table 3. Loss for pooling minus the selected task-conditioned rule (10<sup>−3</sup> nats). GAOQ Prefix (2) selects shrinkage in both windows.</caption><thead><tr><th scope="col">Code view</th><th scope="col">First (~91 min)</th><th scope="col">Additional (4 h)</th></tr></thead><tbody id="table3"></tbody></table></div>
+<h3>GenSAR · Does higher divergence help choose groups?</h3>
+<div class="scroll">
+  <table>
+    <caption>Qilin · What if only half the eligible groups keep task-specific forecasts? A request counts once if it contains any selected group.</caption>
+    <thead><tr><th scope="col">Window</th><th scope="col">Chosen / eligible</th><th scope="col">Scored</th><th scope="col">High JSD reach</th><th scope="col">Expected random reach</th><th scope="col">Gain over random [CI]</th></tr></thead>
+    <tbody id="compare-reach"></tbody>
+  </table>
+</div>
+<div class="table-wrap">
+<table>
+<caption>Qilin · Which task benefits more? Each row uses its own catalog, fitted rules and scored requests. Gains are pooled minus task-conditioned log loss in nats per request.</caption>
+<thead><tr><th>Window</th><th>Item rule</th><th>Requests</th><th>Search gain</th><th>Rec. gain</th><th>Mean gain</th></tr></thead>
+<tbody id="compare-cohort"></tbody>
+</table>
+</div>
+<p class="note" id="compare-difference"></p>
+<div class="table-wrap">
+<table>
+<caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
+<thead><tr><th>Date (UTC+8)</th><th>Scored / mapped events</th><th>Pooled loss</th><th>Mean gain [CI], nats</th></tr></thead>
+<tbody id="compare-days"></tbody>
+</table>
+</div>
+<p class="note">The demo recomputes counts and contrasts from aggregates. The intervals were computed offline by resampling users.</p>
+
+<p class="note">Positive values favor the high-JSD rule. Both adjusted intervals for the reduction in loss (10<sup>−3</sup> nats) include zero. The rule reached more requests than expected from a random choice of the same number of groups.</p>
 <details><summary id="check-summary">Interface checks</summary><ul id="checks"></ul><p class="note">Provider-command availability checks do not execute licensed provider reconstruction.</p></details>
 </section>
 <footer>No upload, model call, training, or real dataset input is used. The local server executes only the fixed isolated verification workflow.</footer>
 </main>
 <script nonce="__SCRIPT_NONCE__">
+function renderComparisons(report, appendRow) {
+  const fmt = n => n.toLocaleString("en-US");
+  const percent = x => (100*x).toFixed(2) + "%";
+  document.getElementById("compare-weight").replaceChildren();
+  document.getElementById("compare-reach").replaceChildren();
+  for (const id of ["compare-cohort", "compare-days"]) document.getElementById(id).replaceChildren();
+  const f = x => x.toFixed(4);
+  for (const [label, w] of [["91 min", report.eligibility.first], ["4 h", report.eligibility.additional]]) {
+    for (const [i, rule] of ["Full paired", "Both tasks before cutoff"].entries()) {
+      const gain = w.gain[i], counts = w.requests[i];
+      appendRow("compare-cohort", [label, rule, fmt(counts.search + counts.rec),
+        f(gain.search), f(gain.rec), f(gain.macro)]);
+    }
+  }
+  const four = report.eligibility.additional;
+  document.getElementById("compare-difference").textContent =
+    "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
+    " nats [" + four.bootstrap.family95.map(f).join(", ") + "] between item rules. The short-window interval spans zero.";
+  for (const [date, w] of Object.entries(report.days)) {
+    appendRow("compare-days", [date, fmt(w.scored) + " / " + fmt(w.mapped), f(w.pool.macro),
+      f(w.gain.macro) + " [" + w.bootstrap.intervals[0].family95.map(f).join(", ") + "]"]);
+  }
+  const grid = report.grid;
+  for (const [label, mode] of [["Equal", "equal_group"], ["Item count", "item_weighted"], ["Traffic", "observation_weighted"]]) {
+    const m = grid.modes[mode];
+    appendRow("compare-weight", [label, percent(m.observed), percent(m.exact),
+      m.two_sided_p.toFixed(3), m.jsd.toFixed(3), m.exact_jsd.toFixed(3)]);
+  }
+  document.getElementById("compare-small").textContent =
+    "Codes with two to five members account for " + percent(grid.small_groups/grid.groups) +
+    " of shared codes and " + percent(grid.small_items/grid.items) +
+    " of their items. In these groups the disjoint-leader rate is " + percent(grid.small_observed) +
+    " versus " + percent(grid.small_exact) + " under the exact shuffle. Mean JSD is below the reference for all three weighting schemes.";
+  for (const [label, w] of [["91 min", report.gensar.first], ["4 h", report.gensar.additional]]) {
+    appendRow("compare-reach", [label, fmt(w.groups) + " / " + fmt(w.eligible), fmt(w.requests),
+      fmt(w.high), w.random.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      w.gain_millinat.toFixed(3) + " [" + w.ci_millinat.map(v => v.toFixed(3)).join(", ") + "]"]);
+  }
+}
+
 const button=document.getElementById('run'),status=document.getElementById('status');
 const fixed=(v,d=3)=>Number(v).toFixed(d),pct=v=>(100*Number(v)).toFixed(2)+'%';
 function row(id,vals){const tr=document.createElement('tr');for(const v of vals){const td=document.createElement('td');td.textContent=v;tr.append(td)}document.getElementById(id).append(tr)}
@@ -40,10 +115,11 @@ function state(info){document.getElementById('metadata').textContent=`v${info.ve
 fetch('/health').then(r=>r.json()).then(state).catch(()=>{document.getElementById('metadata').textContent='Release state unavailable.'});
 button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Running…';status.className='';status.textContent='Running isolated verification and all three workflows…';document.getElementById('results').setAttribute('aria-busy','true');
 try{const resp=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const r=await resp.json();if(!resp.ok)throw new Error(r.error||'Run failed');
-for(const id of ['groups','table2','metrics','table3','synthetic-pooling','table4','checks'])document.getElementById(id).replaceChildren();
+for(const id of ['groups','table2','metrics','table4','synthetic-pooling','table3','checks'])document.getElementById(id).replaceChildren();
+renderComparisons(r.comparisons,row);
 document.getElementById('map-coverage').textContent=`${r.workflow1.covered_common_items}/${r.workflow1.common_items} common synthetic items covered.`;
 for(const g of r.workflow1.groups)row('groups',[`${g.rank} (${fixed(g.percentile,2)}%)`,g.sid,g.size,g.search_total,g.rec_total,fixed(g.allocation_jsd),g.search_leader_traffic,g.rec_leader_traffic,g.disjoint_leaders?'Yes':'No']);
-for(const t of r.table2)row('table2',[t.dataset,t.mapping,Number(t.groups).toLocaleString('en-US'),t.observed_jsd,t.band_mean,t.exact_total_mean,t.disjoint_leaders]);
+for(const t of r.table2)row('table2',[t.dataset,t.mapping==="rq-vae"?"Behavior RQ":t.mapping,Number(t.groups).toLocaleString('en-US'),t.observed_jsd,t.band_mean,t.exact_total_mean,t.disjoint_leaders]);
 for (const m of r.metrics) {
     row('metrics', [
         m.role === 'rec' ? 'Recommendation' : 'Search',
@@ -59,8 +135,8 @@ for (const value of [
         value.rule, fixed(value.macro_loss), fixed(value.search_loss), fixed(value.rec_loss),
     ]);
 }
-for(const t of r.table3)row('table3',[t.task,`${fixed(t.paired_coverage_pct,2)}%`,fixed(t.full_ndcg10),fixed(t.covered_ndcg10)]);
-for(const t of r.table4)row('table4',t.control?[t.view,'—','—']:[t.view,`${fixed(t.first_delta_mnats)} [${fixed(t.first_ci_mnats[0])}, ${fixed(t.first_ci_mnats[1])}]`,`${fixed(t.second_delta_mnats)} [${fixed(t.second_ci_mnats[0])}, ${fixed(t.second_ci_mnats[1])}]`]);
+for(const t of r.table4)row('table4',[t.task,`${fixed(t.paired_coverage_pct,2)}%`,fixed(t.full_ndcg10),fixed(t.covered_ndcg10)]);
+for(const t of r.table3)row('table3',t.control?[t.view,'—','—']:[t.view,`${fixed(t.first_delta_mnats)} [${fixed(t.first_ci_mnats[0])}, ${fixed(t.first_ci_mnats[1])}]`,`${fixed(t.second_delta_mnats)} [${fixed(t.second_ci_mnats[0])}, ${fixed(t.second_ci_mnats[1])}]`]);
 for(const c of r.checks){const li=document.createElement('li');li.textContent=(c.passed?'✓ ':'× ')+c.name.replaceAll('_',' ');document.getElementById('checks').append(li)}
 document.getElementById('check-summary').textContent=`${r.checks.filter(c=>c.passed).length} / ${r.checks.length} interface checks passed`;state(r.metadata);document.getElementById('results').hidden=false;status.textContent=`Complete in ${fixed(r.elapsed_seconds,2)} s · isolated run ${r.run_id}`;
 }catch(err){status.className='error';status.textContent=err.message}finally{button.disabled=false;button.textContent='Run all three workflows';document.getElementById('results').removeAttribute('aria-busy')}});

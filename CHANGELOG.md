@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-12
+
+- Compare eligibility rules on Qilin with a paired user bootstrap. Add a two-day event replay on KuaiSAR.
+- Recompute task contrasts, daily averages, group selection reach and weighting from published aggregates in Python and in the browser.
+- Document the map inputs and short GRID runs. Add matched RQ comparisons, a 275-item case and a joint scoring example with synthetic input.
+- Align the reference table numbers. Table 2 covers traffic, Table 3 covers forecasts and Table 4 covers paired targets.
+
 ## 0.4.4 — 2026-12-03
 
 - Update the software citation and Python package metadata to credit Jiandong Ding, Tiandeng Wu, Shengli Cai, Qianwen Yang, Wanshan Yang, and Luwei Cong, in that order.

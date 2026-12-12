@@ -11,14 +11,14 @@
 <body>
 <main>
   <header>
-    <div class="eyebrow">SIDDuet / v0.4.4</div>
+    <div class="eyebrow">SIDDuet / v0.5.0</div>
     <h1>Semantic IDs across Search and Recommendation</h1>
-    <p class="lede">Run all three SIDDuet diagnostic workflows directly in your browser: inspect shared-code allocation divergence with count-matched references, audit paired-target prediction coverage, and compare pooled versus task-conditioned exposure forecasts.</p>
+    <p class="lede">Compare the traffic within a code, check which test requests have paired targets, and test whether task-specific estimates improve forecasts.</p>
     <nav aria-label="Resource links">
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/ARTIFACT_QUICKSTART.md">Quickstart</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/docs/BRING_YOUR_OWN_DATA.md">Use your own data</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/docs/COUNT_REFERENCE_CALIBRATION.md">Count-reference calibration</a>
-      <a href="https://github.com/jdding/SIDDuet/tree/v0.4.4">Source and replay</a>
+      <a href="ARTIFACT_QUICKSTART.md">Quickstart</a>
+      <a href="docs/BRING_YOUR_OWN_DATA.md">Use your own data</a>
+      <a href="docs/COUNT_REFERENCE_CALIBRATION.md">Count-reference calibration</a>
+      <a href="analysis/comparisons/README.md">Paper results</a>
     </nav>
   </header>
 
@@ -64,7 +64,7 @@
         </table>
       </div>
 
-      <p>For upper-tail human inspection on your own counts and map, use <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/docs/COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups"><code>sidduet inspect-groups</code></a>. A high JSD alone does not justify a code split.</p>
+      <p>For upper-tail human inspection on your own counts and map, use <a href="docs/COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups"><code>sidduet inspect-groups</code></a>. A high JSD alone does not justify a code split.</p>
 
       <div class="inspector">
         <div class="inspector-head">
@@ -91,10 +91,10 @@
         </table>
       </div>
 
-      <h3>1C. Verify the six main Table 2 rows with <code>scripts/verify_table2.py</code> <span class="badge published">Published study · live verify</span></h3>
+      <h3>1C. Verify the six adapted Table 2 rows with <code>scripts/verify_table2.py</code> <span class="badge published">Archived study · live check</span></h3>
       <div class="scroll">
         <table>
-          <caption>The six main rows have 1,999 saved draw means per reference. Their means, p-values and adjustments are recomputed here. The GenSAR prefix row uses the <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/ARTIFACT_QUICKSTART.md#2-replay-qilin-gensar-shared-prefix-calibration-from-public-inputs">Qilin provider-input replay</a>.</caption>
+          <caption>The six adapted rows have 1,999 saved draw means per reference. Their means, p-values and adjustments are recomputed here. The GenSAR prefix row uses the <a href="ARTIFACT_QUICKSTART.md#2-replay-qilin-gensar-shared-prefix-calibration-from-public-inputs">Qilin provider-input replay</a>.</caption>
           <thead>
             <tr>
               <th scope="col">Dataset</th>
@@ -109,6 +109,15 @@
           <tbody id="wf1-table2"></tbody>
         </table>
       </div>
+      <h3>1D. Does weighting change the conclusion?</h3>
+<div class="scroll">
+  <table>
+    <caption>KuaiSAR · How often do the two tasks have no common leader? All rows use one short GRID run (two updates per level) and 1,999 exact-total shuffles.</caption>
+    <thead><tr><th scope="col">Weight per code</th><th scope="col">Observed</th><th scope="col">Reference</th><th scope="col">Two-sided p</th><th scope="col">JSD</th><th scope="col">Ref. JSD</th></tr></thead>
+    <tbody id="compare-weight"></tbody>
+  </table>
+</div>
+<p id="compare-small" class="note"></p>
     </div>
 
     <!-- WORKFLOW 2 -->
@@ -130,7 +139,7 @@
         </table>
       </div>
 
-      <h3>2B. Published UniSAR / KuaiSAR audit summary (Table 3) <span class="badge published">Published study summary</span></h3>
+      <h3>2B. UniSAR / KuaiSAR audit summary (Table 4) <span class="badge published">Archived result</span></h3>
       <div class="scroll">
         <table>
           <caption>Loaded from shipped <code>reports/model_reuse/RESULTS.json</code> (100 original candidates; exact-score tie averaging; 2,000-draw user-cluster 95% CI for Covered minus Full).</caption>
@@ -143,7 +152,7 @@
               <th scope="col">Covered − Full 95% CI</th>
             </tr>
           </thead>
-          <tbody id="wf2-table3"></tbody>
+          <tbody id="wf2-table4"></tbody>
         </table>
       </div>
     </div>
@@ -168,7 +177,7 @@
         </table>
       </div>
 
-      <h3>3B. Published Qilin two-window pooling summary (Table 4) <span class="badge published">Published study summary</span></h3>
+      <h3>3B. Qilin two-window pooling summary (Table 3) <span class="badge published">Archived result</span></h3>
       <div class="scroll">
         <table>
           <caption>Pooled minus selected task-conditioned macro loss (10<sup>−3</sup> nats). GAOQ Prefix (2) selects shrinkage in both windows. Brackets show 99.50% marginal user-cluster intervals (40,000 draws), targeting 95.00% family coverage.</caption>
@@ -179,11 +188,37 @@
               <th scope="col">Additional window (4 h)</th>
             </tr>
           </thead>
-          <tbody id="wf3-table4"></tbody>
+          <tbody id="wf3-table3"></tbody>
         </table>
       </div>
 
-      <h3>3C. Training-only cohort sensitivity (GenSAR shared prefix) <span class="badge published">Published sensitivity check</span></h3>
+      <h3>3C. Does high divergence help choose groups?</h3>
+<div class="scroll">
+  <table>
+    <caption>Qilin · What if only half the eligible groups keep task-specific forecasts? A request counts once if it contains any selected group.</caption>
+    <thead><tr><th scope="col">Window</th><th scope="col">Chosen / eligible</th><th scope="col">Scored</th><th scope="col">High JSD reach</th><th scope="col">Expected random reach</th><th scope="col">Gain over random [CI]</th></tr></thead>
+    <tbody id="compare-reach"></tbody>
+  </table>
+</div>
+<div class="table-wrap">
+<table>
+<caption>Qilin · Which task benefits more? Each row uses its own catalog, fitted rules and scored requests. Gains are pooled minus task-conditioned log loss in nats per request.</caption>
+<thead><tr><th>Window</th><th>Item rule</th><th>Requests</th><th>Search gain</th><th>Rec. gain</th><th>Mean gain</th></tr></thead>
+<tbody id="compare-cohort"></tbody>
+</table>
+</div>
+<p class="note" id="compare-difference"></p>
+<div class="table-wrap">
+<table>
+<caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
+<thead><tr><th>Date (UTC+8)</th><th>Scored / mapped events</th><th>Pooled loss</th><th>Mean gain [CI], nats</th></tr></thead>
+<tbody id="compare-days"></tbody>
+</table>
+</div>
+<p class="note">The demo recomputes counts and contrasts from aggregates. The intervals were computed offline by resampling users.</p>
+
+<p class="note">Positive values favor the high-JSD rule. Both adjusted intervals for the reduction in loss (10<sup>−3</sup> nats) include zero. The rule reached more requests than expected from a random choice of the same number of groups.</p>
+      <h3>3D. Training-only cohort sensitivity (GenSAR shared prefix) <span class="badge published">Archived sensitivity check</span></h3>
       <div class="scroll">
         <table>
           <caption>Restricting eligibility to items observed in both tasks before the cutoff (10<sup>−3</sup> nats; 95% family-adjusted intervals).</caption>
@@ -209,7 +244,7 @@
 
   <footer>
     Python runs locally in your browser via a pinned Pyodide runtime; source and report hashes are checked against <code>PACKAGE_MANIFEST.json</code> before execution.
-    Full provider-file reconstruction and UniSAR replay instructions are in <a href="https://github.com/jdding/SIDDuet/blob/v0.4.4/ARTIFACT_QUICKSTART.md">ARTIFACT_QUICKSTART.md</a>.
+    Full provider-file reconstruction and UniSAR replay instructions are in <a href="ARTIFACT_QUICKSTART.md">ARTIFACT_QUICKSTART.md</a>.
   </footer>
 </main>
 </body>

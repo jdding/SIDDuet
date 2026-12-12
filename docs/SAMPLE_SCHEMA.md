@@ -49,5 +49,5 @@ second load-bearing case.
 ## `reports/cross_system_cell_evidence.csv`
 
 This file reports topology-cell sampled NDCG@10 for GRID and resource-native
-RQ-VAE-style SIDs, plus GRID support-rank diagnostic NDCG@10 for the same
+residual k-means SIDs, plus GRID support-rank diagnostic NDCG@10 for the same
 dataset, role, and topology cell.

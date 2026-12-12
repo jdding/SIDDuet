@@ -1,0 +1,122 @@
+{
+  "choices": {
+    "aware": {
+      "beta": 0.1,
+      "kind": "shrinkage",
+      "validation": {
+        "macro": 3.340870153682513,
+        "rec": 4.312020441640448,
+        "search": 2.369719865724578
+      }
+    },
+    "blind": {
+      "alpha": 0.1,
+      "kind": "balanced",
+      "validation": {
+        "macro": 3.445653471620072,
+        "rec": 4.431206400546573,
+        "search": 2.4601005426935703
+      }
+    }
+  },
+  "days": {
+    "2023-05-29": {
+      "bootstrap": {
+        "draws": 10000,
+        "fixed_fits_and_groups": true,
+        "intervals": [
+          {
+            "family95": [
+              0.0867791850553464,
+              0.1068247552079928
+            ],
+            "pointwise95": [
+              0.08796713061677876,
+              0.10543958191906228
+            ]
+          }
+        ],
+        "invalid_draws": 0,
+        "seed": 12130,
+        "users": 6514,
+        "valid_draws": 10000
+      },
+      "events": {
+        "rec": {
+          "mapped": 64165,
+          "scored": 39591
+        },
+        "search": {
+          "mapped": 11784,
+          "scored": 5145
+        }
+      },
+      "gain": {
+        "macro": 0.09658065888973069,
+        "rec": 0.10634117254671475,
+        "search": 0.08682014523274661
+      },
+      "pool": {
+        "macro": 3.309162817668886,
+        "rec": 4.479235265729217,
+        "search": 2.1390903696085553
+      }
+    },
+    "2023-05-30": {
+      "bootstrap": {
+        "draws": 10000,
+        "fixed_fits_and_groups": true,
+        "intervals": [
+          {
+            "family95": [
+              0.0731408435346999,
+              0.09395013182475544
+            ],
+            "pointwise95": [
+              0.07441488949966292,
+              0.09253157652919017
+            ]
+          }
+        ],
+        "invalid_draws": 0,
+        "seed": 12131,
+        "users": 6015,
+        "valid_draws": 10000
+      },
+      "events": {
+        "rec": {
+          "mapped": 53122,
+          "scored": 31481
+        },
+        "search": {
+          "mapped": 8108,
+          "scored": 3227
+        }
+      },
+      "gain": {
+        "macro": 0.08339794486675947,
+        "rec": 0.09695653454671857,
+        "search": 0.06983935518680037
+      },
+      "pool": {
+        "macro": 3.1221538147999452,
+        "rec": 4.372745750994981,
+        "search": 1.8715618786049093
+      }
+    }
+  },
+  "eligible_items": 80899,
+  "shared_groups": 13227,
+  "shared_items": 70125,
+  "tune_events": {
+    "rec": {
+      "mapped": 27733,
+      "scored": 19909
+    },
+    "search": {
+      "mapped": 4927,
+      "scored": 2407
+    }
+  },
+  "unit": "logged row"
+}

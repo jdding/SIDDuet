@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.4.4", ver.stdout)
+        self.assertIn("0.5.0", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,8 +47,12 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.4.4")
+        self.assertEqual(payload["version"], "0.5.0")
 
+        self.assertIn("task", payload["table4"][0])
+        self.assertIn("view", payload["table3"][0])
+        self.assertEqual(payload["comparisons"]["version"], payload["version"])
+        self.assertEqual(payload["comparisons"]["gensar"]["additional"]["high"], 2888)
         wf1 = payload["workflow1"]
         self.assertEqual(wf1["common_items"], 8)
         self.assertEqual(wf1["covered_common_items"], 8)
@@ -77,7 +81,7 @@ class CLIAndDemoTests(unittest.TestCase):
         self.assertEqual(metrics["search"]["covered_ndcg10"], 0.630930)
         self.assertEqual(metrics["rec"]["ndcg10"], 0.750000)
         self.assertEqual(metrics["rec"]["covered_ndcg10"], 1.000000)
-        self.assertEqual(len(payload["table3"]), 2)
+        self.assertEqual(len(payload["table4"]), 2)
 
         pooling = payload["pooling_synthetic"]
         self.assertEqual(pooling["pooled"]["alpha"], 10.0)
@@ -89,7 +93,7 @@ class CLIAndDemoTests(unittest.TestCase):
             pooling["delta_nats"],
             pooling["pooled"]["macro_loss"] - pooling["task_conditioned"]["macro_loss"],
         )
-        self.assertEqual(len(payload["table4"]), 6)
+        self.assertEqual(len(payload["table3"]), 6)
         self.assertEqual(len(payload["cohort_sensitivity"]), 2)
 
     def test_worker_file_list_matches_repo(self) -> None:

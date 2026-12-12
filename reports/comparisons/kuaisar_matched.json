@@ -1,0 +1,154 @@
+{
+  "balance": {
+    "content_rq": {
+      "groups": 21683,
+      "mean_focal_size": 3.4444731738849397,
+      "mean_focal_support": 2.1440056812959454,
+      "represented_groups": 5982
+    },
+    "rq_vae": {
+      "groups": 11859,
+      "mean_focal_size": 3.5800904977375576,
+      "mean_focal_support": 1.9518973755932103,
+      "represented_groups": 5949
+    }
+  },
+  "catalog": 97729,
+  "collision_items": [
+    86973,
+    80083
+  ],
+  "core_trace": [
+    97729,
+    71385,
+    66965,
+    65937,
+    65681,
+    65609,
+    65586,
+    65577
+  ],
+  "dataset": "kuaisar",
+  "focal_items": 7735,
+  "full_group_jsd": [
+    0.0728068173119643,
+    0.12791188046752877
+  ],
+  "positive_train_support": 86326,
+  "references": {
+    "exact": {
+      "draws": 1999,
+      "metrics": {
+        "core_groups": {
+          "content_rq": {
+            "below_percent": 2.9160024491915904,
+            "observed": 0.1283033439383638,
+            "reference": 0.13215704665562097,
+            "shortfall_bits": 0.0038537027172571847
+          },
+          "paired_shortfall_difference_bits": 0.01850593115657305,
+          "reference_mean_mc_se_bits": 1.7099650049687368e-05,
+          "rq_vae": {
+            "below_percent": 23.98174974946056,
+            "observed": 0.0708764064794518,
+            "reference": 0.09323604035328194,
+            "shortfall_bits": 0.022359633873830137
+          }
+        },
+        "core_items": {
+          "content_rq": {
+            "below_percent": 2.7491413158326483,
+            "observed": 0.15242942288093658,
+            "reference": 0.15673838251235145,
+            "shortfall_bits": 0.004308959631414866
+          },
+          "paired_shortfall_difference_bits": 0.038244816082204286,
+          "reference_mean_mc_se_bits": 1.9457219109995386e-05,
+          "rq_vae": {
+            "below_percent": 23.512186590167893,
+            "observed": 0.1384322655055923,
+            "reference": 0.18098604121921147,
+            "shortfall_bits": 0.04255377571361918
+          }
+        },
+        "matched_items": {
+          "content_rq": {
+            "below_percent": 4.826808848376429,
+            "observed": 0.09036801695315598,
+            "reference": 0.09495112632000297,
+            "shortfall_bits": 0.004583109366846985
+          },
+          "paired_shortfall_difference_bits": 0.014418628727766104,
+          "reference_mean_mc_se_bits": 2.759583634323677e-05,
+          "rq_vae": {
+            "below_percent": 23.301882229842363,
+            "observed": 0.0625441984404098,
+            "reference": 0.08154593653502282,
+            "shortfall_bits": 0.019001738094613016
+          }
+        }
+      },
+      "permutable_items": 65392,
+      "seed_sha256": "99d1dad13de82fd8ec99ba89b49a1e04e48bcbeb4dff884ee134cfa31e1a5ab5",
+      "strata": 471
+    },
+    "exact_and_support": {
+      "draws": 1999,
+      "metrics": {
+        "core_groups": {
+          "content_rq": {
+            "below_percent": 1.751063673980091,
+            "observed": 0.1283033439383638,
+            "reference": 0.13059005902375798,
+            "shortfall_bits": 0.0022867150853941864
+          },
+          "paired_shortfall_difference_bits": 0.007474841429787146,
+          "reference_mean_mc_se_bits": 1.3651508520456021e-05,
+          "rq_vae": {
+            "below_percent": 12.105410594053712,
+            "observed": 0.0708764064794518,
+            "reference": 0.08063796299463324,
+            "shortfall_bits": 0.009761556515181444
+          }
+        },
+        "core_items": {
+          "content_rq": {
+            "below_percent": 1.6157227948450648,
+            "observed": 0.15242942288093658,
+            "reference": 0.15493270592727382,
+            "shortfall_bits": 0.0025032830463372346
+          },
+          "paired_shortfall_difference_bits": 0.008706677312694809,
+          "reference_mean_mc_se_bits": 1.4632040689135639e-05,
+          "rq_vae": {
+            "below_percent": 7.491174562702241,
+            "observed": 0.1384322655055923,
+            "reference": 0.14964222586462447,
+            "shortfall_bits": 0.011209960359032184
+          }
+        },
+        "matched_items": {
+          "content_rq": {
+            "below_percent": 3.6293918547944504,
+            "observed": 0.09036801695315598,
+            "reference": 0.09377134656761196,
+            "shortfall_bits": 0.0034033296144559827
+          },
+          "paired_shortfall_difference_bits": 0.006216508432622278,
+          "reference_mean_mc_se_bits": 2.301828971846676e-05,
+          "rq_vae": {
+            "below_percent": 13.330515469081517,
+            "observed": 0.0625441984404098,
+            "reference": 0.07216403648748802,
+            "shortfall_bits": 0.009619838047078222
+          }
+        }
+      },
+      "permutable_items": 65152,
+      "seed_sha256": "74d052c407511c280a6c72c658ad91675f80948df51edd5c03c333cb27ef7ebc",
+      "strata": 980
+    }
+  },
+  "status": "descriptive",
+  "support_digest": "cc1c32037598b0ddc727db99185d859e57ff1c553824d312035e292773e24208"
+}

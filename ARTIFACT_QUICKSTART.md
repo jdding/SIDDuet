@@ -2,13 +2,21 @@
 
 Use Python 3.10+ from a SIDDuet checkout. Run the scripts from the repository root, or install the CLI there with `python3 -m pip install -e .`. The editable install lets the CLI find scripts and artifacts in the checkout. Keep generated provider data and real model outputs in a separate local directory.
 
-The [online browser demo](https://jdding.github.io/SIDDuet/) executes the released Python scripts in your browser (pinned Pyodide, SHA-256 verified against `PACKAGE_MANIFEST.json`) across all three workflows with no account or local installation.
+## Check published results without provider logs
 
-See [docs/RESOURCE_CAPABILITIES.md](docs/RESOURCE_CAPABILITIES.md) for what runs from the release alone versus provider or user inputs.
+~~~sh
+python3 -I -B analysis/comparisons/verify_results.py
+# Equivalent command after editable installation
+sidduet verify-comparisons
+~~~
+
+Inspect the additional window in the eligibility output. The original 4,719 requests shrink to 1,058 and the change in the search minus recommendation gain is 0.02730 nats. The daily KuaiSAR gains are 0.09658 and 0.08340 nats per event. Also check the group selection rule on Qilin (2,888 requests reached vs. 2,372 expected) and weighting on the short GRID run (60.60% vs. 62.44% with equal code weights). The [demo](https://jdding.github.io/SIDDuet/) shows these checks. The [guide](analysis/comparisons/README.md) separates aggregate calculations from provider-data replays and includes an optional joint scoring example.
 
 ## 1. Verify Table 2 from the release
 
-From a checkout of `v0.4.4`, run:
+Use the archived draws to check the printed numbers. The provider replay uses a [separate deterministic random stream](docs/COUNT_REFERENCE_CALIBRATION.md) and estimates the same reference again. For example, the KuaiSAR GRID band-matched disjoint-leader rate is 63.08% in the article and 63.12% in the separate replay. To inspect weighted JSD, use the item_weighted_jsd and observation_weighted_jsd fields in [the archived metrics](reports/diagnostics_mc1999_20261020/MC1999_RESULTS.json).
+
+Run the verifier from this directory.
 
 ```sh
 python3 -I -B scripts/verify_table2.py
@@ -16,7 +24,7 @@ python3 -I -B scripts/verify_table2.py
 sidduet verify-table2
 ```
 
-The command prints the six main Table 2 rows as CSV in ~0.04 s (<20 MiB RAM). It recomputes each reference mean and two-sided Monte Carlo p-value from the 1,999 saved draw means, then reapplies BH and BY across both six-comparison families. For KuaiSAR/GRID the printed row is `kuaisar,grid,3462,0.132,0.158,0.154,60.60%`. To independently rebuild all six adapted Table 2 rows (and the two zero-behavior content-only sensitivity rows) from provider files and the shipped `data/adapted_maps/` files, run:
+The command prints the six adapted Table 2 rows as CSV in ~0.04 s (<20 MiB RAM). It recomputes each reference mean and two-sided Monte Carlo p-value from the 1,999 saved draw means, then reapplies BH and BY across both six-comparison families. For KuaiSAR/GRID the printed row is `kuaisar,grid,3462,0.132,0.158,0.154,60.60%`. To independently rebuild all six adapted Table 2 rows (and the two zero-behavior content-only sensitivity rows) from provider files and the shipped `data/adapted_maps/` files, run:
 
 ```sh
 sidduet replay-table2 --dataset qilin --provider-root /path/to/qilin/snapshot \
@@ -25,7 +33,7 @@ sidduet replay-table2 --dataset kuaisar --provider-root /path/to/KuaiSAR_final \
   --include-content-sensitivity --out-json /tmp/kuaisar_t2.json --out-csv /tmp/kuaisar_t2.csv
 ```
 
-See [data/adapted_maps/README.md](data/adapted_maps/README.md) and [reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv](reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv) for exact leader-rate p-values and weighting summaries across all seven rows.
+See [data/adapted_maps/README.md](data/adapted_maps/README.md) and [reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv](reports/diagnostics_mc1999_20261020/LEADER_AND_WEIGHTING_SUMMARY.csv) for the separate provider replay of the leader rates. Use the [archived weighting comparison](analysis/comparisons/README.md) for the exact figures in Section 3.1.
 
 ## 2. Replay Qilin GenSAR shared-prefix calibration from public inputs
 
@@ -40,7 +48,7 @@ python3 -I -B scripts/replay_qilin_calibration.py \
 sidduet replay-qilin --provider-root /path/to/qilin/snapshot --out-json /tmp/qilin-calibration.json
 ```
 
-Expected: `PASS_QILIN_CALIBRATION_EXAMPLE`. The report joins 20,540 of 20,540 paired items (100.00%) across 4,021 collision groups, with observed equal-group allocation JSD `0.069` vs. band-matched `0.087` and exact-total `0.086` (1,999 draws each; `p = 0.001`) and disjoint-leader rate `30.74%`. This bridges the calibration workflow to the primary GenSAR prefix view evaluated in Table 4.
+Expected: `PASS_QILIN_CALIBRATION_EXAMPLE`. The report joins 20,540 of 20,540 paired items (100.00%) across 4,021 collision groups, with observed equal-group allocation JSD `0.069` vs. band-matched `0.087` and exact-total `0.086` (1,999 draws each; `p = 0.001`) and disjoint-leader rate `30.74%`. This bridges the calibration workflow to the primary GenSAR prefix view evaluated in Table 3.
 
 ## 3. Validate the release and run the synthetic workflows
 

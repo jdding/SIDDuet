@@ -1,8 +1,20 @@
 # SIDDuet
 
-[SIDDuet v0.4.4](https://github.com/jdding/SIDDuet/releases/tag/v0.4.4) is an open-source diagnostic toolkit, paired-observation protocol, and benchmark reproduction package for inspecting shared Semantic IDs (SIDs) across search and recommendation.
+[Download v0.5.0](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.5.0) · [Quickstart](ARTIFACT_QUICKSTART.md) · [Map guide](docs/REPRESENTATION_PROTOCOL.md) · [License terms](docs/ETHICS_AND_LICENSE.md)
 
-Without retraining tokenizers, SIDDuet joins existing item-to-code maps to paired search and recommendation observations across **three diagnostic workflows**:
+Should search and recommendation pool item counts inside a semantic ID? [Run the demo](https://jdding.github.io/SIDDuet/) or [check the published comparisons](analysis/comparisons/README.md). On Qilin the larger four-hour forecast gain shifts from recommendation to search when eligibility requires earlier exposure in both tasks. The number of scored requests falls from 4,719 to 1,058. You can check the arithmetic with Python alone.
+
+**Quick check.** From this directory, run the following commands with Python 3.10 or newer. No installation or provider logs are needed.
+
+```sh
+python3 -I -B analysis/comparisons/verify_results.py
+python3 -I -B scripts/verify_table2.py
+python3 -I -B scripts/serve_demo.py --port 8765
+```
+
+Open the local demo at [localhost](http://127.0.0.1:8765/). The third workflow compares eligibility rules on Qilin and two days of KuaiSAR events. Table 2 covers traffic, Table 3 covers forecasts, and Table 4 covers UniSAR ranking. The [quickstart](ARTIFACT_QUICKSTART.md) describes the CLI and provider replay.
+
+## Which data do you have?
 
 | Workflow | Core question | Entry point |
 | --- | --- | --- |
@@ -12,15 +24,15 @@ Without retraining tokenizers, SIDDuet joins existing item-to-code maps to paire
 
 See [what the release supports](docs/RESOURCE_CAPABILITIES.md) for package-only, provider-input, and own-data workflows, and [how SIDDuet complements SIDInspector](docs/RELATION_TO_SIDINSPECTOR.md).
 
-## Try it online (zero install)
+## Browser demo
 
-Open the [live browser demo](https://jdding.github.io/SIDDuet/) to run all three workflows directly in your browser using a pinned standard-library Pyodide runtime:
+The [browser demo](https://jdding.github.io/SIDDuet/) uses a pinned Pyodide runtime. It runs synthetic examples and recomputes comparisons from public aggregates.
 
 - **Workflow 1:** Computes per-group allocation JSD, interactive member share bars, band-matched and exact-total count-matched permutation references on the synthetic fixture, and runs `scripts/verify_table2.py` live on the 1,999 saved Monte Carlo draw means.
-- **Workflow 2:** Computes paired-target coverage and both NDCG@10 scores on the same synthetic candidate sets, alongside the archived UniSAR/KuaiSAR Table 3 summary.
+- **Workflow 2:** Computes paired-target coverage and both NDCG@10 scores on the same synthetic candidate sets, alongside the archived UniSAR/KuaiSAR coverage summary (Table 4).
 - **Workflow 3:** Scores pooled, separate, and shrinkage rules on held-out synthetic counts with fixed smoothing strengths. The Qilin summaries show pooled loss minus the loss of the task-conditioned rule selected on tuning users.
 
-All executed scripts and summary files are SHA-256 verified against `PACKAGE_MANIFEST.json` before execution; nothing leaves your browser.
+The browser worker verifies study files against `PACKAGE_MANIFEST.json`. The local Python demo checks a temporary copy before running.
 
 ## Install and Quickstart
 
@@ -32,7 +44,7 @@ From the root of your SIDDuet checkout or unpacked source archive:
 # Install the sidduet CLI from this checkout
 python3 -m pip install -e .
 
-# 1. Verify the six main Table 2 rows from saved draws
+# 1. Verify the six adapted Table 2 rows from saved draws
 sidduet verify-table2          # or: python3 -I -B scripts/verify_table2.py
 
 # 2. Check SHA-256 manifest integrity and run the standard-library smoke suite
@@ -70,7 +82,7 @@ Single-machine CPU benchmarks (Python 3 + NumPy, no GPU required):
 
 ## Relationship to SIDInspector
 
-[SIDInspector](docs/RELATION_TO_SIDINSPECTOR.md) evaluates single-task Semantic-ID mappings (utilization, aliasing, behavioral alignment). SIDDuet operates on a **paired two-task observation contract** `(S_i, R_i)` over shared catalog keys: it calibrates within-code search-vs.-recommendation allocation divergence against count-matched regroupings that preserve each item's task-count pair, audits paired-target prediction coverage on joint models, and compares pooled vs. task-conditioned exposure forecasts across time windows.
+[SIDInspector](docs/RELATION_TO_SIDINSPECTOR.md) checks the exported mapping, including utilization, aliasing and behavioral alignment. SIDDuet joins two counts per item to a fixed map. It asks which members draw traffic in each task, which requests qualify for analysis, and whether separate counts improve forecasts on later requests.
 
 ## Data and Method Coverage
 
@@ -85,7 +97,7 @@ See [docs/METHOD_COVERAGE.md](docs/METHOD_COVERAGE.md) and [reports/README.md](r
 
 ## Reproduce the Real Examples
 
-- **All seven Table 2 rows & content-only sensitivity** ([guide](data/adapted_maps/README.md)): uses the six minimal gzipped adapted maps and two zero-behavior content-only maps in `data/adapted_maps/` (`sidduet replay-table2`), plus `data/native_exports/` for the GenSAR prefix row (`sidduet replay-qilin`).
+- **All nine Table 2 rows** ([guide](data/adapted_maps/README.md)): uses the six minimal gzipped adapted maps and two zero-behavior content-only maps in `data/adapted_maps/` (`sidduet replay-table2`), plus `data/native_exports/` for the GenSAR prefix row (`sidduet replay-qilin`).
 - **Qilin exposure-allocation forecasts** ([guide](analysis/reuse_validation/README.md)): uses the three shipped 20,540-item native maps and cohort under `data/native_exports/`. Obtain request Parquet files from the Qilin provider; no quantizer retraining is needed.
 - **Complete UniSAR replay** ([guide](analysis/model_reuse/REPLAY.md)): download the separately licensed checkpoint parts from [v0.2.4](https://github.com/jdding/SIDDuet/releases/tag/v0.2.4) and obtain the pinned upstream source and processed KuaiSAR files.
 - **Provider reconstruction** ([guide](docs/PREPROCESSING_PROTOCOL.md)): rebuild paired observations and contextual-label summaries locally from licensed KuaiSAR/Qilin files.

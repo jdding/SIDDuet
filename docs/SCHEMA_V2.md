@@ -36,7 +36,7 @@ Allowed surfaces:
 
 - `sampled ranking`;
 - `collision diagnostic`;
-- `SID-family admission (RQ-VAE)`;
+- `SID-family admission (residual k-means, legacy rq-vae key)`;
 - `SID-family admission (ReSID-GAOQ)`.
 
 ## Taxonomy-Rule Audit

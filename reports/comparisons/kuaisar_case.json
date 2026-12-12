@@ -1,0 +1,30 @@
+{
+  "absent_in_training": 275,
+  "all_zero_support_groups": 32,
+  "collision_groups": 9204,
+  "dimensions": 64,
+  "distinct_catalog_rows": 1,
+  "group_jsd_bits": 0.5155348000688549,
+  "leader_counts_by_task": [
+    [
+      46,
+      1
+    ],
+    [
+      1,
+      478
+    ]
+  ],
+  "leaders_jsd_bits": [
+    0.042117616888841795,
+    0.16146975422596344
+  ],
+  "members": 275,
+  "other_items_fraction": 0.6050948042933006,
+  "rank": 31,
+  "search_and_rec_counts": [
+    514,
+    1413
+  ],
+  "unique_vectors": 1
+}

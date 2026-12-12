@@ -1,6 +1,11 @@
 const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
 const FILES = [
   "demo/browser_example.py",
+  "analysis/comparisons/verify_results.py",
+  "reports/comparisons/grid_leader_draws.json",
+  "reports/comparisons/selection.json",
+  "reports/comparisons/eligibility.json",
+  "reports/comparisons/kuaisar_days.json",
   "scripts/inspect_groups.py",
   "scripts/materialize_role_label_counts.py",
   "scripts/build_role_topology.py",

@@ -11,9 +11,13 @@ import sys
 from sidduet import REPO_ROOT, __version__
 
 COMMANDS: dict[str, tuple[str, str]] = {
+    "verify-comparisons": (
+        "analysis/comparisons/verify_results.py",
+        "Check eligibility, daily gains, weighting and request coverage from saved aggregates.",
+    ),
     "verify-table2": (
         "scripts/verify_table2.py",
-        "Verify the six main Table 2 rows from saved Monte Carlo draw means.",
+        "Verify the six adapted Table 2 rows from saved Monte Carlo draw means.",
     ),
     "validate": (
         "scripts/validate_release.py",
