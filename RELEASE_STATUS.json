@@ -1,25 +1,26 @@
 {
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.1",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.2",
   "base_release": {
-    "commit": "f9e6027f9e1df61872ed2b91f2f84b6b5b756e2e",
+    "commit": "60f0146cb6927f3a08acc98ccce893a4e7f2a3e5",
     "release_date": "2026-12-12",
-    "release_tag": "v0.6.0",
-    "version": "0.6.0",
-    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.0",
+    "release_tag": "v0.6.1",
+    "version": "0.6.1",
+    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.1",
     "publication_status": "public_tag"
   },
-  "baseline_release_commit": "f9e6027f9e1df61872ed2b91f2f84b6b5b756e2e",
+  "baseline_release_commit": "60f0146cb6927f3a08acc98ccce893a4e7f2a3e5",
   "changes": [
-    "Trace target changes in joint scoring, including ties and discounted gain.",
-    "Check daily relative gain and hit accounting from public summaries."
+    "Score two item rankings on a fixed beam with the joint-scores command.",
+    "Report target coverage and empty beams by task.",
+    "Document the JSON Lines input, two-request example and Table 4 runtime."
   ],
   "checkpoint": {
     "distribution": "optional_github_release_assets",
     "license": "CC-BY-NC-SA-4.0",
     "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "cli_version": "0.6.1",
+  "cli_version": "0.6.2",
   "cohort_sensitivity": {
     "guide": "analysis/cohort_sensitivity/README.md",
     "original_four_endpoint_family_retained": true,
@@ -70,9 +71,9 @@
     "kuaisar",
     "qilin"
   ],
-  "release_date": "2026-12-12",
-  "release_tag": "v0.6.1",
-  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.1",
+  "release_date": "2026-12-13",
+  "release_tag": "v0.6.2",
+  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.2",
   "repository_url": "https://github.com/jdding/SIDDuet",
   "schema": "sr_sid_rolemap.public_release.v1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
@@ -84,6 +85,6 @@
     "click_ranking": 4
   },
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "catalog_guide": "docs/CATALOG_AND_RANKING.md"
 }

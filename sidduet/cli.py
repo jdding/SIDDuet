@@ -11,6 +11,10 @@ import sys
 from sidduet import REPO_ROOT, __version__
 
 COMMANDS: dict[str, tuple[str, str]] = {
+    "joint-scores": (
+        "analysis/comparisons/joint_scores.py",
+        "Count hits gained and lost when item shares change on the same candidate codes.",
+    ),
     "compare-catalogs": (
         "analysis/comparisons/catalog.py",
         "Compare coverage, fixed smoothing and retuning for your own SID map.",

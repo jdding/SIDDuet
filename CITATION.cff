@@ -39,5 +39,5 @@ authors:
     city: "Hangzhou"
     country: "CN"
     email: "congluwei@huawei.com"
-version: "0.6.1"
+version: "0.6.2"
 repository-code: "https://github.com/jdding/SIDDuet"

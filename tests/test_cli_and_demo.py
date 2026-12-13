@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.6.1", ver.stdout)
+        self.assertIn("0.6.2", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,7 +47,7 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.6.1")
+        self.assertEqual(payload["version"], "0.6.2")
 
         self.assertIn("task", payload["table4"][0])
         self.assertIn("view", payload["table3"][0])

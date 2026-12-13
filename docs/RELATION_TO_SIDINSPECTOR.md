@@ -1,18 +1,14 @@
-# Relationship to SIDInspector
+# Using SIDDuet with SIDInspector
 
-SIDInspector v2 (https://arxiv.org/html/2606.10375v2) already accepts metadata and interactions. Its D3 probe measures co-occurrence neighborhood alignment, D4 examines popularity allocation, and optional probes cover refresh pairs and generator traces. Calling it a toolkit that reads only isolated mappings would be inaccurate.
+Suppose two products share an ID. Each has ten exposures. If A has nine search exposures and B has nine recommendation exposures, pooling gives them the same share. The same pooled totals also arise when both products appear five times in each task. The ID map and item totals cannot distinguish these cases.
 
-| Research question | SIDInspector v2 | SIDDuet contribution |
-| --- | --- | --- |
-| Are codes well formed; how many items share codes? | Mapping contract, utilization and aliasing probes | Shared prerequisite; not claimed as new |
-| Do prefixes recover interaction neighborhoods? | D3 train-co-occurrence probe and bounded candidate-exposure checks | Not the new question tested here |
-| Which task supplies each member's observations within one code? | Not a native paired-task report in the published v2 workflow | Paired task counts and contextual distributions joined before comparing maps |
-| Are observed allocations unusual for comparable count volumes? | Not the reported D1--D7 population comparison | Band-matched and exact-total paired-count references |
-| Should task observations be pooled for a later allocation forecast? | Not the reported temporal pooling workflow | Tuned pooled/task-conditioned estimators and heldout-user temporal comparison |
-| Which model requests can the paired observation view cover? | Generator-trace hook; no empirical D7 results in v2 | Full fixed UniSAR prediction replay with explicit target coverage |
+[SIDInspector v2](https://arxiv.org/html/2606.10375v2) examines the map, including code use, aliasing, co-occurrence and popularity. Its inputs can include metadata and interactions. To follow a shared code across tasks, keep the map and join the search and recommendation counts separately.
 
-The difference is in the represented observations and completed analyses. A user could extend another toolkit to implement these analyses; no claim of software impossibility is made.
+| Question | What to run |
+| --- | --- |
+| Which members account for the difference? | [Inspect the search and recommendation leaders and their shares](COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups). |
+| Could the same split arise from the exposure counts alone? | [Compare with regroupings matched by total count](COUNT_REFERENCE_CALIBRATION.md). |
+| Do separate counts help predict later exposures? | [Tune both forecasts, then compare them on held-out users](CATALOG_AND_RANKING.md). |
+| Do the forecasts help retrieve clicked items? | [Replay the same code scores and count the hits gained and lost](CATALOG_AND_RANKING.md#score-your-own-beams). |
 
-For example, the same code can contain one item supplying most search observations and another supplying most recommendation observations. Mapping utilization and alias size alone do not identify this task allocation. SIDDuet keeps the two task observations separate and tests whether collapsing them loses information for a later exposure forecast. The 275-item example is located within the full population rather than treated as representative.
-
-The forecast experiment uses counts and code groups. It does not validate RSD/RSI as predictors, semantic ground truth, causal interference or ranking improvement.
+The [275-item example](../analysis/comparisons/README.md) shows why these questions differ. The quantizer received identical inputs for all 275 items. Their traffic still differed by task. A larger codebook alone cannot distinguish identical inputs, while a change in item shares can change how the items rank.

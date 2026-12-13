@@ -1,8 +1,18 @@
 # Quickstart
 
-[Table 3 with your own map and Table 4 with KuaiSAR](docs/CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+Use Python 3.10 or later from the unpacked directory. For the CLI, install with `python3 -m pip install -e .`. Keep logs and predictions outside the checkout.
 
-Use Python 3.10+ from a SIDDuet checkout. Run the scripts from the repository root, or install the CLI there with `python3 -m pip install -e .`. The editable install lets the CLI find scripts and artifacts in the checkout. Keep generated provider data and real model outputs in a separate local directory.
+## Compare two rankings on the same codes
+
+Start with the [two-request example](analysis/comparisons/paired_beams.jsonl).
+
+```sh
+python3 -I -B analysis/comparisons/joint_scores.py analysis/comparisons/paired_beams.jsonl --k 1
+```
+
+Search gains one hit and recommendation loses one. After installation, run `sidduet joint-scores your_beams.jsonl --k 10` for your own model. The [input guide](docs/CATALOG_AND_RANKING.md#score-your-own-beams) explains the fields, how to export decoder probabilities and how to count misses and ties.
+
+For `sidduet calibrate`, use two CSVs joined on `dataset,item_id`. The [count table](samples/synthetic_role_label_counts.csv) has columns `dataset,item_id,role,label,count`. Use `search` or `rec` for the role and a nonnegative integer count. The calibration sums over labels. The [map](samples/synthetic_sid_map.csv) has columns `dataset,item_id,sid`. Each dataset and item pair has one code. Section 4 below runs both files.
 
 ## Check published results without provider logs
 
@@ -12,7 +22,9 @@ python3 -I -B analysis/comparisons/verify_results.py
 sidduet verify-comparisons
 ~~~
 
-Inspect the additional window in the eligibility output. The original 4,719 requests shrink to 1,058 and the change in the search minus recommendation gain is 0.02730 nats. The daily KuaiSAR gains are 0.09658 and 0.08340 nats per event (2.92% and 2.67% of pooled loss). Check `ranking.total_changes` for the 301 changes in discounted gain alone and the 35 gains and 35 losses in Hit@10. The task breakdown is in `ranking.target_changes`. Also check the group selection rule on Qilin (2,888 requests reached vs. 2,372 expected) and weighting on the short GRID run (60.60% vs. 62.44% with equal code weights). The [demo](https://jdding.github.io/SIDDuet/) shows these checks. The [guide](analysis/comparisons/README.md) separates aggregate calculations from provider-data replays and includes an optional joint scoring example.
+On KuaiSAR, daily exposure log loss fell by 2.92% and 2.67%. In the ranking replay, 301 clicks changed discounted gain alone. Another 35 gained a hit and 35 lost one. The output gives totals under `ranking.total_changes` and the breakdown under `ranking.target_changes`.
+
+On Qilin, filtering the catalog changes which requests can be scored. Use the [six-item example](docs/CATALOG_AND_RANKING.md) to separate the effect of filtering from the effect of retuning. The [reproduction guide](analysis/comparisons/README.md) lists the licensed inputs for individual replays.
 
 ## 1. Verify Table 2 from the release
 

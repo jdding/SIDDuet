@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 — 2026-12-13
+
+- Run the joint scorer from the CLI with a two-task example. Report the number of empty beams and targets in the beam for each task.
+- Document the input format, distinguish catalog coverage from code retrieval, and report CPU cost for the KuaiSAR ranking replay. The paper results and released maps are unchanged.
+
 ## 0.6.1 — 2026-12-12
 
 - Separate changes to discounted gain from hits gained and lost, both on supplied code scores and in the KuaiSAR replay.

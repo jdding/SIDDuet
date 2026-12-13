@@ -11,20 +11,21 @@
 <body>
 <main>
   <header>
-    <div class="eyebrow">SIDDuet / v0.6.1</div>
+    <div class="eyebrow">SIDDuet / v0.6.2</div>
     <h1>Semantic IDs across Search and Recommendation</h1>
-    <p class="lede">Compare the traffic within a code, check which test requests have paired targets, and test whether task-specific estimates improve forecasts.</p>
+    <p class="lede">When search and recommendation favor different items under the same semantic ID, does ranking them differently recover more clicks?</p>
     <nav aria-label="Resource links">
-      <a href="ARTIFACT_QUICKSTART.md">Quickstart</a>
-      <a href="docs/BRING_YOUR_OWN_DATA.md">Use your own data</a>
-      <a href="docs/COUNT_REFERENCE_CALIBRATION.md">Count-reference calibration</a>
-      <a href="analysis/comparisons/README.md">Paper results</a>
+      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md">Quickstart</a>
+      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/BRING_YOUR_OWN_DATA.md">Use your own data</a>
+      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/COUNT_REFERENCE_CALIBRATION.md">Count-reference calibration</a>
+      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/analysis/comparisons/README.md">Paper results</a>
+      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/CATALOG_AND_RANKING.md#score-your-own-beams">Use your own code scores</a>
     </nav>
   </header>
 
   <aside class="notice">
-    <strong>Zero-install browser runtime · SHA-256 verified release files</strong>
-    Clicking below loads a pinned standard-library Pyodide runtime, verifies SHA-256 hashes against <code>PACKAGE_MANIFEST.json</code>, executes the released Python scripts on the eight-item synthetic fixture, and runs <code>scripts/verify_table2.py</code> alongside the shipped study summaries. No data upload or model download is required.
+    <strong>Try the examples in your browser.</strong>
+    Choose a shared code to compare its members, then open the third tab to see which clicks changed rank. The first run loads Python and checks the example files against their SHA-256 digests. No upload is needed.
   </aside>
 
   <div class="action">
@@ -224,7 +225,7 @@
 </table>
 </div>
 <p id="compare-changes" class="note"></p>
-<p class="note">The count retriever covers 44,902 of 755,179 clicked rows in its catalog. Out-of-catalog clicks count as misses. Intervals use user clusters and adjust for two metrics per scope. The catalog subset is exploratory.</p>
+<p class="note">We kept items seen in both tasks before the cutoff. Of 755,179 clicks, 44,902 were on these items and 28,974 had the right code in the top 50. All other clicks count as misses. Intervals use user clusters and adjust for two metrics per scope. The catalog subset is exploratory.</p>
 <div class="table-wrap">
 <table>
 <caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
@@ -261,7 +262,7 @@
 
   <footer>
     Python runs locally in your browser via a pinned Pyodide runtime; source and report hashes are checked against <code>PACKAGE_MANIFEST.json</code> before execution.
-    Full provider-file reconstruction and UniSAR replay instructions are in <a href="ARTIFACT_QUICKSTART.md">ARTIFACT_QUICKSTART.md</a>.
+    Full provider-file reconstruction and UniSAR replay instructions are in <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md">ARTIFACT_QUICKSTART.md</a>.
   </footer>
 </main>
 </body>

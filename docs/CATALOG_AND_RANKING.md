@@ -39,6 +39,79 @@ sidduet compare-catalogs --input "$ADDITIONAL" --map "$MAP" --depth 2 --windows 
 
 The [short](../reports/comparisons/catalog_short.json) and [four-hour](../reports/comparisons/catalog_four_hour.json) comparisons are follow-ups. Both use 10,000 draws with the same user multiplicities across roles and stages. Percentile limits condition on the selected estimates. D−A uses the original two-window family. C−A and D−C share a separate four-comparison Bonferroni family. One new window defaults to factors 1 and 2. This sequence of comparisons is path-dependent. It cannot identify causal shares of the change.
 
+## Score your own beams
+
+For each request, export the candidate semantic IDs once. Score every member twice using the **same** code log probability. Only its share within the code changes.
+
+```sh
+python3 -I -B analysis/comparisons/joint_scores.py analysis/comparisons/paired_beams.jsonl --k 1
+# After an editable install
+sidduet joint-scores analysis/comparisons/paired_beams.jsonl --k 1
+```
+
+The [two synthetic requests](../analysis/comparisons/paired_beams.jsonl) share a beam. Code X has probability 0.6 and contains items a and b. Code Y has probability 0.4 and contains c. Under pooling, c wins with 0.4 against 0.3 for each sibling. The search shares put a first with 0.45. The recommendation shares put b first with 0.45.
+
+| Request | Clicked item | Pooled winner | Task winner | Change in Hit@1 |
+| --- | --- | --- | --- | ---: |
+| Search | a | c | a | +1 |
+| Recommendation | c | c | b | −1 |
+
+### JSON Lines input
+
+Keep logs on your machine. Write one JSON object per clicked row. The first request above looks like this when expanded for reading.
+
+```json
+{
+  "task": "search",
+  "target": "a",
+  "codes": [
+    {
+      "id": "X",
+      "logp": -0.5108256237659907,
+      "members": [
+        {
+          "id": "a",
+          "pool": 0.5,
+          "task": 0.75
+        },
+        {
+          "id": "b",
+          "pool": 0.5,
+          "task": 0.25
+        }
+      ]
+    },
+    {
+      "id": "Y",
+      "logp": -0.916290731874155,
+      "members": [
+        {
+          "id": "c",
+          "pool": 1,
+          "task": 1
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `task` is `search` or `rec`. `target` is the clicked item. Use the same ID type throughout. Strings and integers are distinct.
+- Each entry in `codes` has a unique `id`, a finite natural log probability `logp` and a nonempty `members` array. The beam can carry less than unit probability. An empty beam counts as a miss under both rules.
+- Each member has an `id` and two positive probabilities. `pool` is its pooled share. `task` is its share for this request’s task. Each set sums to one per code within a tolerance of 1e−7. Supply every eligible member exactly once. Use earlier data to estimate the shares.
+
+### Using a neural retriever
+
+For a decoder, add the conditional token log probabilities along each complete code path under the model’s decoding convention. Export the unpenalized log probability before length normalization or other beam heuristics. If you have logits, apply log-softmax over the model’s token distribution at each step first. A rank, a length-penalized score or a score for one item cannot stand in for a code log probability.
+
+Keep the beam exactly as retrieved, including misses. For each candidate item the scorer adds `logp` to the log of its share and ranks across all codes. The CLI reports results by task at the requested cutoff (default 10). It reads local predictions and runs no model inference.
+
+Read `requests`, `empty_beams` and `target_in_beam` first. The last field counts requests where the clicked item is among the supplied members. Only those requests can gain or lose a hit. To distinguish a target outside the catalog from one whose code the retriever missed, check membership in the original catalog separately.
+
+Compare `hit_up` and `hit_down` in `target_changes`. If scores tie at the cutoff, `credit_gained` and `credit_lost` can be fractional. The scorer averages over possible tie orders. Per-task Hit and NDCG are fractions. Multiply a Hit delta by 100 to compare it with percentage points in Table 4.
+
+The [UniSAR example](../analysis/model_reuse/REPLAY.md) uses scores for 100 candidate items per request to study coverage. Table 4 uses code probabilities from historical click counts. The example above illustrates how to use a different scorer without claiming a neural retrieval result.
+
 ## Table 4 on KuaiSAR
 
 ```sh
@@ -53,7 +126,7 @@ Point K to the licensed KuaiSAR_final directory described in [the data protocol]
 3. Hold the top 50 codes fixed. Multiply code probabilities by each member distribution and rank the resulting items. Average metric credit over uniform orderings of exact score ties. Score each positive row once (click_cnt > 0 or click > 0), including out-of-catalog misses. This is logged click recovery, not an estimate of online engagement. The algorithm prunes only members with at least ten strictly stronger siblings and checks against the [general scorer](../analysis/comparisons/joint_scores.py).
 4. Combine both days within task and weight tasks equally. For each metric, center the per-row paired change at its task mean, sum by user across days and tasks with weights 1/(2 n_task), and sum squared user contributions times U/(U−1) to estimate variance. The normal intervals adjust for two metrics with Bonferroni. The in-catalog subset is a separate exploratory family. Both condition on the histories and fitted models.
 
-Of 755,179 positive rows, 44,902 targets were eligible. On those rows the expected top-ten credits assigned to the candidate items changed 44,633 times. Only 371 rows changed the clicked item's own Hit@10 or NDCG@10 credit. A repeated list counts once for each positive row. No credit can change for an item outside the fixed candidates.
+Of 755,179 positive rows, 44,902 targets were eligible. On those rows the expected top-ten credits assigned to the candidate items changed 44,633 times. Of those 44,902 clicks, 28,974 had the target code among the 50 candidates. Only 371 rows changed the clicked item's own Hit@10 or NDCG@10 credit. A repeated list counts once for each positive row. No credit can change for an item outside the fixed candidates.
 
 ### Which targets change?
 

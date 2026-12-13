@@ -1,10 +1,6 @@
 # Calibrate paired counts for your own SID maps
 
-This entry point is available in SIDDuet v0.3.0. It accepts your
-own dataset names, role counts and named SID maps. It reports aggregate
-allocation differences relative to two conditional count-regrouping references.
-It does not rerun or replace the frozen population study, assess semantic
-quality, predict heldout utility, or identify a causal effect.
+Use the same count table to compare one or more ID maps. SIDDuet shuffles paired counts among items with similar or identical combined totals. This gives a reference for the observed search and recommendation split. For a decision about ranking, [test the two sets of shares on later clicks](CATALOG_AND_RANKING.md#score-your-own-beams).
 
 ## Run the shipped tiny example
 

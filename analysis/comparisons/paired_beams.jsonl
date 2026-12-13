@@ -1,0 +1,2 @@
+{"task":"search","target":"a","codes":[{"id":"X","logp":-0.5108256237659907,"members":[{"id":"a","pool":0.5,"task":0.75},{"id":"b","pool":0.5,"task":0.25}]},{"id":"Y","logp":-0.916290731874155,"members":[{"id":"c","pool":1,"task":1}]}]}
+{"task":"rec","target":"c","codes":[{"id":"X","logp":-0.5108256237659907,"members":[{"id":"a","pool":0.5,"task":0.25},{"id":"b","pool":0.5,"task":0.75}]},{"id":"Y","logp":-0.916290731874155,"members":[{"id":"c","pool":1,"task":1}]}]}

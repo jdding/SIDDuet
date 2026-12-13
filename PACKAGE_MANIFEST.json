@@ -1,7 +1,7 @@
 {
   "schema": "sr_sid_rolemap.package_manifest.v1",
-  "release_version": "0.6.1",
-  "release_tag": "v0.6.1",
+  "release_version": "0.6.2",
+  "release_tag": "v0.6.2",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
   "files": [
     {
@@ -21,18 +21,18 @@
     },
     {
       "path": "ARTIFACT_QUICKSTART.md",
-      "bytes": 6751,
-      "sha256": "d620f8a7f279a348f70a3a1f5d6239fd914bffdb37108a5b916863e10c08aa23"
+      "bytes": 7121,
+      "sha256": "491d37e7eaae6db28fb5828ad95761b7429eea8a82dc0a6aed76ba6faa05ba23"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 7846,
-      "sha256": "71ee20046e194d8ea6ff1753baaa775afc370fac859e618c98fe2b7c282567fb"
+      "bytes": 8187,
+      "sha256": "a27fb275c21483583f327827d90b23e49ee06de9709865181f4c6007bfcececb"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1286,
-      "sha256": "c55958e72a3f4a9a8c15311d8a33b078391e013867a861862a013b9e4c5aec15"
+      "sha256": "b43b24d3b924b6a0ca3514c23ccbdf40afd398a58f0ff35c5d7f7b7fb23e1f48"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -56,13 +56,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 8892,
-      "sha256": "6230878b2cdcf2f34d203d8d099a459fd8d5c7079c5cbd879940d530573b1062"
+      "bytes": 8318,
+      "sha256": "1a58c3c16fa9a6ba5afc0c1646948fd3f1ced531a7372d7e6b969e195fa19ba5"
     },
     {
       "path": "RELEASE_STATUS.json",
-      "bytes": 3681,
-      "sha256": "f0decdce3b5d780f28ea4907a7ab3274ca595daedbdb14ba80dd5aef42942de4"
+      "bytes": 3736,
+      "sha256": "9f74fc038f2b8ac1b0b40c7fade2a3ac95747aa642457fbbcaacfa3e0132b17b"
     },
     {
       "path": "analysis/cohort_sensitivity/INPUTS.json",
@@ -86,8 +86,8 @@
     },
     {
       "path": "analysis/comparisons/README.md",
-      "bytes": 15535,
-      "sha256": "52fcdfa6cef4977ccc28fd69707145014660769ca333af4d2f42acaf0f426a22"
+      "bytes": 15637,
+      "sha256": "334329d3684906b13282ce4c28fd794e4f09c18eb2eaafe3250770b4d639c471"
     },
     {
       "path": "analysis/comparisons/RQ_PROTOCOL.md",
@@ -116,8 +116,8 @@
     },
     {
       "path": "analysis/comparisons/joint_scores.py",
-      "bytes": 3488,
-      "sha256": "08e99e7a1d85e18ed4d8e05a233d9744d2a98739a10628a2b31faffb85459586"
+      "bytes": 5865,
+      "sha256": "d785ab7581a7f5e7214609cc57ba7fb7e58f3aee3ac60a7452b65039452e5aa8"
     },
     {
       "path": "analysis/comparisons/kuaisar_days.py",
@@ -128,6 +128,11 @@
       "path": "analysis/comparisons/matched_rq.py",
       "bytes": 8506,
       "sha256": "02ed3145c807b0cdaeb0f409be1df2fcb4771a8f8b213276bd08c864944b7f5e"
+    },
+    {
+      "path": "analysis/comparisons/paired_beams.jsonl",
+      "bytes": 471,
+      "sha256": "83467209788354c846e692fdc11889a1267921e8aa365a78702c0a32a5b4b4c8"
     },
     {
       "path": "analysis/comparisons/rank_clicks.py",
@@ -147,7 +152,7 @@
     {
       "path": "analysis/comparisons/verify_results.py",
       "bytes": 10716,
-      "sha256": "bc3cdc3fca7609164a0d4cb9013ee3451fe78616e068423117b6f6e6d21679e6"
+      "sha256": "a10206e2b681e82017bec7318779ea96ed3959311dd253607fab7a083fc7c4a0"
     },
     {
       "path": "analysis/diagnostic_extension_20261019/README.md",
@@ -587,7 +592,7 @@
     {
       "path": "demo/index.html",
       "bytes": 17788,
-      "sha256": "e07574f83d6dd92e1397c35be2cc7b8ddce51c9ea67b1494fb980ac6fff6edcc"
+      "sha256": "6f0de3f186ce76b72a88598d24a01385b301fa01312366a88e9fe94a5419d080"
     },
     {
       "path": "demo/python-worker.js",
@@ -601,13 +606,13 @@
     },
     {
       "path": "docs/CATALOG_AND_RANKING.md",
-      "bytes": 7879,
-      "sha256": "ba01d3c22005ebb381e03f01242bdb99aafdfc91cf1a7b9ffbf04b0f5c09008c"
+      "bytes": 11789,
+      "sha256": "22e47727f60156fd1f8a991c5ed661b07ca79adccba7863d91a6781d44f4932e"
     },
     {
       "path": "docs/COUNT_REFERENCE_CALIBRATION.md",
-      "bytes": 11750,
-      "sha256": "d75e82261260ddf0a71994e2ca87aecf10fa89d7c512bf38dab2c81e708915ca"
+      "bytes": 11734,
+      "sha256": "544f7afbb70b5ab144f3f481c77d4c7c781120280326e0cfd0e1b944e94246be"
     },
     {
       "path": "docs/DATASET_ADMISSION_REGISTRY.json",
@@ -681,8 +686,8 @@
     },
     {
       "path": "docs/RELATION_TO_SIDINSPECTOR.md",
-      "bytes": 2311,
-      "sha256": "812b61010d541d0e2442d26822722702aaaf51a381d9add1e8fc663f94dd51fd"
+      "bytes": 1613,
+      "sha256": "65c883658087acf7226fa080379317ef557e67785cba8d41d18ba8b656032998"
     },
     {
       "path": "docs/REPRESENTATION_PROTOCOL.md",
@@ -731,13 +736,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 13161,
-      "sha256": "55b9754c3423354eb4472521a5c2e5cc7072e7b49e1becec85ec9837311bc835"
+      "bytes": 13429,
+      "sha256": "5d129e381d4bfedae7400a5346939a0092b6477231ed5efccecbe130994671a9"
     },
     {
       "path": "pyproject.toml",
       "bytes": 1801,
-      "sha256": "1a9707741157160053d02309c70a67558c33b61858376cd6b990a1b61abd8516"
+      "sha256": "9d6359f3d838125079ac2681727255f77351568da3cdbda912d0752dc074144f"
     },
     {
       "path": "reports/PROFILE_EVIDENCE_INDEX.json",
@@ -1337,12 +1342,12 @@
     {
       "path": "sidduet/__init__.py",
       "bytes": 262,
-      "sha256": "1c4e54212109c0811967dfaed20cebc5b5b30e10a95e064c65448049cbf44854"
+      "sha256": "ca8618e7b341d18322e64e37461688f058b9171904062f7af67dfd7083e03246"
     },
     {
       "path": "sidduet/cli.py",
-      "bytes": 4505,
-      "sha256": "bdef0a904807442ba920e31df929adf0138b3b158dbb5450e726e590c5a0c075"
+      "bytes": 4673,
+      "sha256": "bd614a9c941c9dd4b2f656278573a3609b5c6fb209edae86e4a0681684688754"
     },
     {
       "path": "tests/test_allocation_calibration.py",
@@ -1357,12 +1362,12 @@
     {
       "path": "tests/test_cli_and_demo.py",
       "bytes": 6089,
-      "sha256": "1eb48945e9b506fb7da7b64dd859de99083d570052c32b98df6b9b7c8f9b6efd"
+      "sha256": "4314f148378655a822be9d5f444cb74aef47342de40812171db6f02027bb265d"
     },
     {
       "path": "tests/test_joint_scores.py",
-      "bytes": 1734,
-      "sha256": "45f81c102faa852fba47452eac668e5fb05489b347da7b072890882defd63a43"
+      "bytes": 4402,
+      "sha256": "80cff9b01c29f15e3be42759fb7553fa4d2ab5f53f578dc9c281bded16068d99"
     },
     {
       "path": "tests/test_paper_comparisons.py",
@@ -1391,7 +1396,7 @@
     }
   ],
   "counts": {
-    "files": 277,
-    "bytes": 13141289
+    "files": 278,
+    "bytes": 13150731
   }
 }

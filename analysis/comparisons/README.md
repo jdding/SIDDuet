@@ -79,7 +79,7 @@ The optional [joint scoring adapter](joint_scores.py) takes one JSON object per 
 python3 -I -B analysis/comparisons/joint_scores.py analysis/comparisons/synthetic.jsonl --k 1
 ~~~
 
-The example has two codes with probabilities .6 and .4. Replacing the first code's .75/.25 split with .5/.5 lets the second code's sole item move ahead of both members. The script ranks all supplied members by the sum of the two log probabilities. Empty candidate sets and missing targets count as misses. Hit rate and single-target NDCG average over exact ties. The example tests the implementation only. SIDDuet ships no real candidate beams or measured gain from this scoring rule.
+The example has two codes with probabilities .6 and .4. Replacing the first code's .75/.25 split with .5/.5 lets the second code's sole item move ahead of both members. The script ranks all supplied members by the sum of the two log probabilities. Empty candidate sets and missing targets count as misses. Hit rate and single-target NDCG average over exact ties. The [two-task example and schema](../../docs/CATALOG_AND_RANKING.md#score-your-own-beams) show how to use your own candidates. The KuaiSAR tables report aggregate results from a count retriever. Individual beams stay local.
 
 ## Qilin GenSAR and selection reach
 
