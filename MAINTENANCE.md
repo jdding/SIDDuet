@@ -10,7 +10,7 @@ Report adapter errors, numerical reproducibility discrepancies, mapping compatib
 
 Run `sidduet --version` for the software version and `sidduet validate` to check the files against `PACKAGE_MANIFEST.json` and `CHECKSUMS.sha256`. For an exact citation, record the Git commit or the SHA-256 of the package manifest.
 
-On 26 December 2026 we updated the v0.6.2 tag in place so the paper’s links include the new examples and installation fixes. The [original commit](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) and [change history](CHANGELOG.md) identify both snapshots. The historical 0.7.0 and 0.7.1 tags remain available. The optional [UniSAR checkpoint](https://github.com/jdding/SIDDuet/releases/tag/v0.2.4) is unchanged.
+On 26 December 2026 we updated the v0.6.2 tag in place so the paper’s links include the new examples and installation fixes. The [original commit](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) and [change history](CHANGELOG.md) identify both snapshots. We withdrew the v0.7.0 and v0.7.1 tags after incorporating their usability improvements into v0.6.2. The optional [UniSAR checkpoint](https://github.com/jdding/SIDDuet/releases/tag/v0.2.4) is unchanged.
 
 Protocol changes receive a new protocol identifier. Report a discrepancy with the commit or manifest hash so we can reproduce it with the same files.
 
