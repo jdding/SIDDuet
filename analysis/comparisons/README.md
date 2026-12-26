@@ -7,9 +7,11 @@
 From the unpacked root, run either command with Python 3.10 or newer. The second command uses the editable installation described in the [quickstart](../../ARTIFACT_QUICKSTART.md).
 
 ```sh
-python3 -I -B analysis/comparisons/verify_results.py
-sidduet verify-comparisons
+python3 -I -B analysis/comparisons/verify_results.py --summary
+sidduet verify-comparisons --summary
 ```
+
+Omit `--summary` for JSON. See [expected totals and units](../../EXPECTED_OUTPUTS.md) and the [three-file ranking example](../../examples/end_to_end/README.md).
 
 The verifier reads saved group statistics and 1,999 per-draw aggregate rates. It recomputes the weighting comparisons, small-group summaries, reach under uniform group selection, gains over random selection, the change in the task gap and daily event averages. Counts and confidence limits from the study remain fixed. Rebuilding the data from individual observations requires the provider files described below.
 
@@ -22,6 +24,7 @@ The verifier reads saved group statistics and 1,999 per-draw aggregate rates. It
 | Section 4, later days | Follow a fixed map across two days | [KuaiSAR event counts and gains](../../reports/comparisons/kuaisar_days.json) |
 | Section 4 and Table 3 | Compare forecasts on the same later requests | [Ten adjusted intervals](../reuse_validation/results/two_window_sensitivity/TWO_WINDOW_SENSITIVITY.csv) |
 | Section 4, group selection | Compare above-median training JSD with a uniform sample of equally many groups | [Reach, gains and adjusted intervals](../../reports/comparisons/selection.json) |
+| Section 4 and Table 4 | Count changes in candidate credit, clicked items and hits on a fixed top 50 | [Daily and per-task counts](../../reports/comparisons/rank_clicks.json) · [Replay and units](../../docs/CATALOG_AND_RANKING.md#table-4-on-kuaisar) |
 | UniSAR example | Compare UniSAR scores for all targets and paired targets | [Per-task results](../../reports/model_reuse/coverage.csv) |
 
 ## KuaiSAR GRID and the unit of analysis

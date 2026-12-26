@@ -20,18 +20,27 @@ function renderComparisons(report, appendRow) {
   }
   const diff = catalog.contrasts["D-C"];
   document.getElementById("compare-control").textContent = "On the same 1,058 requests, retuning changes the search minus recommendation gain by " + f(diff.change) + " nats [" + diff.family95.map(f).join(", ")+ "]. Both estimates improve, but in recommendation the pooled baseline improves more.";
-  for (const [key, scope] of [["macro","All clicks"],["catalog_macro","In catalog"]]) {
-    for (const [name, label] of [["hit","Hit@10"],["ndcg","NDCG@10"]]) {
-      const m = report.ranking[key][name];
-      appendRow("compare-ranking",[scope,label,m.pool.toFixed(6),m.task.toFixed(6),m.delta.toFixed(6),m.family95.map(v=>v.toFixed(6)).join(" to ")]);
-    }
+  const {totals, total_changes, target_changes} = report.ranking;
+  const counts = {
+    catalog: totals.catalog, lists: totals.different_top10, changed: totals.changed,
+    discount: total_changes.ndcg_only, gained: total_changes.hit_up, lost: total_changes.hit_down,
+  };
+  for (const [name, count] of Object.entries(counts)) {
+    document.getElementById("n-" + name).textContent = fmt(count);
   }
-  const {total_changes: totals, target_changes: changes} = report.ranking;
-  const net = t => (t.credit_gained - t.credit_lost).toLocaleString("en-US", {signDisplay:"always"});
+  document.getElementById("coverage-line").textContent =
+    `Of ${fmt(totals.all)} total clicks, ${fmt(totals.beam)} had their target code in the top 50. Only those targets could gain or lose a hit. Every other click counted as a miss for both rules.`;
+  const net = t => (t.credit_gained - t.credit_lost).toLocaleString("en-US", {signDisplay: "always"});
   document.getElementById("compare-changes").textContent =
-    "Only discounted gain changed on " + totals.ndcg_only + " clicked rows. Hit credit increased on " +
-    totals.hit_up + " and decreased on " + totals.hit_down + ". Net hits by task were " +
-    net(changes.search) + " in search and " + net(changes.rec) + " in recommendation. The table weights each task equally.";
+    `Net hits were ${net(target_changes.search)} in search and ${net(target_changes.rec)} in recommendation. Search had fewer clicks, so each search hit carried more weight in the equal-task average.`;
+  for (const [key, scope] of [["macro", "All clicks"], ["catalog_macro", "In catalog"]]) {
+    const {hit, ndcg} = report.ranking[key];
+    const pp = v => (100 * v).toFixed(4);
+    appendRow("compare-ranking", [scope, "Hit@10", pp(hit.pool) + "%", pp(hit.task) + "%",
+      pp(hit.delta) + " pp", hit.family95.map(pp).join(" to ") + " pp"]);
+    appendRow("compare-ranking", [scope, "NDCG@10", ndcg.pool.toFixed(6), ndcg.task.toFixed(6),
+      ndcg.delta.toFixed(6), ndcg.family95.map(v => v.toFixed(6)).join(" to ")]);
+  }
   const four = report.eligibility.additional;
   document.getElementById("compare-difference").textContent =
     "Over four hours, the search gain minus the recommendation gain changed by " + f(four.change) +
@@ -59,13 +68,13 @@ function renderComparisons(report, appendRow) {
 }
 
 const runButton = document.getElementById("run");
-const status = document.getElementById("status");
-const results = document.getElementById("results");
+const runStatus = document.getElementById("status");
+const local = document.documentElement.dataset.local === "true";
 const groupSelect = document.getElementById("group-select");
 const tabs = Array.from(document.querySelectorAll("[data-tab]"));
 const panels = Array.from(document.querySelectorAll("[data-panel]"));
 
-const worker = new Worker("demo/python-worker.js", {type: "module"});
+let worker;
 const fixed = (value, digits = 3) => Number(value).toFixed(digits);
 const percent = value => (100 * Number(value)).toFixed(2) + "%";
 
@@ -81,20 +90,133 @@ function addRow(id, values) {
   document.getElementById(id).append(row);
 }
 
-function setActiveTab(name) {
-  for (const btn of tabs) {
-    const active = btn.dataset.tab === name;
-    btn.classList.toggle("active", active);
-    btn.setAttribute("aria-selected", active ? "true" : "false");
+function activate() {
+  const chosen = tabs.find(t => t.dataset.tab === location.hash.slice(1))
+    || tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs.at(-1);
+  for (const tab of tabs) {
+    tab.tabIndex = tab === chosen ? 0 : -1;
+    tab.setAttribute("aria-selected", String(tab === chosen));
   }
-  for (const panel of panels) {
-    panel.hidden = panel.dataset.panel !== name;
+  for (const panel of panels) panel.hidden = panel.dataset.panel !== chosen.dataset.tab;
+  if (chosen.dataset.tab === "rankings" && lastResult) drawLinks();
+}
+
+function goTo(tab) {
+  history.pushState(null, "", "#" + tab.dataset.tab);
+  activate();
+  tab.focus({preventScroll: true});
+}
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => goTo(tab));
+  tab.addEventListener("keydown", event => {
+    const targets = {ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      Home: 0, End: tabs.length - 1};
+    if (event.key in targets) {
+      event.preventDefault();
+      goTo(tabs[targets[event.key]]);
+    }
+  });
+});
+document.querySelectorAll('a[href="#rankings"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goTo(document.getElementById("tab-rankings"));
+    window.scrollTo(0, 0);
+  });
+});
+window.addEventListener("popstate", activate);
+window.addEventListener("hashchange", activate);
+activate();
+
+// Keep the hint outside table data so copied rows contain only measurements.
+const tableObserver = new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    const box = target.parentElement;
+    box.dataset.hint = target.offsetWidth > box.clientWidth + 1 ? "Scroll sideways for more columns →" : "";
+  }
+});
+document.querySelectorAll(".scroll table, .table-wrap table").forEach(table => tableObserver.observe(table));
+
+const canvas = document.getElementById("links");
+function drawLinks() {
+  const box = canvas.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = box.width * scale;
+  canvas.height = box.height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  const midpoint = element => {
+    const rect = element.getBoundingClientRect();
+    return rect.top - box.top + rect.height / 2;
+  };
+  const left = [...document.querySelectorAll("#pool-order .rank-item")];
+  const right = [...document.querySelectorAll("#task-order .rank-item")];
+  // Draw the clicked item last so its path stays visible at a crossing.
+  left.sort((a, b) => Number(a.classList.contains("target")) - Number(b.classList.contains("target")));
+  for (const row of left) {
+    const y1 = midpoint(row);
+    const y2 = midpoint(right.find(r => r.dataset.id === row.dataset.id));
+    const target = row.classList.contains("target");
+    ctx.lineWidth = target ? 3 : 1.5;
+    ctx.strokeStyle = target ? "#08786d" : "#b4c6c7";
+    ctx.beginPath();
+    ctx.moveTo(0, y1);
+    ctx.bezierCurveTo(box.width * 0.48, y1, box.width * 0.52, y2, box.width, y2);
+    ctx.stroke();
+  }
+}
+new ResizeObserver(drawLinks).observe(canvas);
+
+function renderOrder(rule, request) {
+  const list = document.getElementById(rule + "-order");
+  const items = request.codes.flatMap(code => code.members.map(member => ({
+    id: member.id, score: Math.exp(code.logp) * member[rule],
+  }))).sort((a, b) => b.score - a.score);
+  list.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.dataset.id = item.id;
+    row.className = "rank-item" + (item.id === request.target ? " target" : "");
+    const rank = 1 + items.filter(other => other.score > item.score).length;
+    const tied = items.some(other => other !== item && other.score === item.score);
+    const labels = [rank + (tied ? "=" : ""), item.id.toUpperCase(), item.score.toFixed(2)];
+    for (const label of labels) {
+      const value = document.createElement("span");
+      value.textContent = label;
+      row.append(value);
+    }
+    list.append(row);
   }
 }
 
-for (const btn of tabs) {
-  btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+function renderBeam() {
+  if (!lastResult) return;
+  const task = document.querySelector("input[name=task]:checked").value;
+  const k = document.querySelector("input[name=k]:checked").value;
+  const request = lastResult.beams[task];
+  const {pool, task: own} = request.metrics[k];
+  const delta = own[0] - pool[0];
+  const clicked = request.target.toUpperCase();
+  const verdict = delta > 0 ? "gains hit credit" : delta < 0 ? "loses hit credit" : "stays in the top " + k;
+  document.getElementById("outcome").textContent = "Clicked item " + clicked + " " + verdict;
+  const change = document.getElementById("change");
+  change.textContent = "Hit@" + k + "  " + (delta > 0 ? "+" : "") + delta;
+  change.classList.toggle("lost", delta < 0);
+  document.getElementById("task-label").textContent = task === "search" ? "Search" : "Recommendation";
+  renderOrder("pool", request);
+  renderOrder("task", request);
+  drawLinks();
+  document.getElementById("metric-line").textContent =
+    `Hit@${k}   ${pool[0]} → ${own[0]}      NDCG@${k}   ${fixed(pool[1])} → ${fixed(own[1])}`;
+  document.getElementById("explain").textContent = k === "2" ?
+    "A and B tie for second place under pooling. Each gets half a hit at K = 2." :
+    Number(k) >= 3 ? "All three items fit. Only the clicked item’s position affects its discounted gain." :
+    `Pooling puts C first. Giving ${task === "search" ? "A" : "B"} 75% of X moves its score from 0.30 to 0.45, ahead of C at 0.40.`;
 }
+document.querySelector(".choices").addEventListener("change", renderBeam);
 
 function renderMemberBars(group) {
   const container = document.getElementById("member-bars");
@@ -127,7 +249,7 @@ function renderMemberBars(group) {
       line.className = "bar-line";
       const fill = document.createElement("span");
       fill.className = `bar-fill ${cls}`;
-      fill.style.width = `${Math.max(2, share * 100).toFixed(1)}%`;
+      fill.style.width = `${(share * 100).toFixed(1)}%`;
       const val = document.createElement("span");
       val.className = "bar-val";
       val.textContent = `${tag} ${percent(share)} (n=${count})`;
@@ -149,7 +271,11 @@ if (groupSelect) {
 }
 
 function render(result) {
+  const label = document.querySelector(".version").textContent;
+  if ("v" + result.version !== label) throw new Error("Page version changed. Refresh this tab.");
   lastResult = result;
+  renderBeam();
+  const selected = groupSelect.value;
   renderComparisons(result.comparisons, addRow);
   for (const id of [
     "wf1-groups", "wf1-cal", "wf1-table2",
@@ -181,7 +307,11 @@ function render(result) {
     opt.textContent = `${g.sid} (${g.size} items, JSD ${fixed(g.allocation_jsd, 3)})`;
     groupSelect.append(opt);
   }
-  if (wf1.groups.length) renderMemberBars(wf1.groups[0]);
+  if (wf1.groups.length) {
+    const group = wf1.groups.find(row => row.sid === selected) || wf1.groups[0];
+    groupSelect.value = group.sid;
+    renderMemberBars(group);
+  }
 
   addRow("wf1-cal", [
     "Observed (synthetic 8-item fixture)",
@@ -225,6 +355,7 @@ function render(result) {
       m.covered_ndcg10 === null ? "—" : fixed(m.covered_ndcg10),
     ]);
   }
+  // Historical JSON key for the separate UniSAR coverage example.
   for (const row of result.table4) {
     addRow("wf2-table4", [
       row.task,
@@ -271,39 +402,88 @@ function render(result) {
     ]);
   }
 
+  if (!result.steps) return;
   for (const step of result.steps) {
     const item = document.createElement("li");
     item.textContent = step.script + " — " + step.output;
     document.getElementById("steps").append(item);
   }
-  document.getElementById("runtime").textContent =
-    `Python ${result.python} · SIDDuet ${result.version} · ${result.steps.length} release scripts executed with SHA-256 verification`;
-  results.hidden = false;
+  const checks = local ? `${result.checks.length} interface checks` : "SHA-256 verified sources";
+  document.getElementById("runtime").textContent = `Python ${result.python} · SIDDuet ${result.version} · ${checks}`;
+  document.getElementById("steps-details").hidden = false;
 }
 
+const fallback = document.getElementById("fallback");
+const scope = document.getElementById("scope");
+let timer;
 function finish(message, failed = false) {
-  status.textContent = message;
-  status.className = failed ? "error" : "";
+  clearTimeout(timer);
+  runStatus.textContent = message;
+  runStatus.className = failed ? "error" : "";
   runButton.disabled = false;
-  runButton.textContent = "Run all three workflows";
-  results.removeAttribute("aria-busy");
+  runButton.textContent = failed ? "Retry checks" : "Run checks again";
+  fallback.hidden = !failed;
 }
 
-worker.onmessage = event => {
-  const response = event.data;
-  if (response.type === "progress") status.textContent = response.message;
-  if (response.type === "result") {
-    render(response.result);
-    finish("Complete. Synthetic examples ran for all three workflows.");
-  }
-  if (response.type === "error") finish(response.message, true);
-};
-worker.onerror = event => finish(event.message || "The Python runtime could not start.", true);
+function failure(message) {
+  worker?.terminate();
+  worker = undefined;
+  finish(message || "Python could not start. Try the local command below.", true);
+}
 
-runButton.addEventListener("click", () => {
+function complete(result) {
+  try {
+    render(result);
+    scope.textContent = "Python rescored both clicks, ran synthetic examples and checked the released aggregates. Intervals come from the archived studies.";
+    finish("All checks passed.");
+  } catch (error) {
+    failure(error.message);
+  }
+}
+
+async function run() {
   runButton.disabled = true;
   runButton.textContent = "Running…";
-  status.className = "";
-  results.setAttribute("aria-busy", "true");
-  worker.postMessage({type: "run"});
-});
+  runStatus.className = "";
+  fallback.hidden = true;
+  runStatus.textContent = local ? "Running local checks…" : "Starting the Python worker…";
+  try {
+    if (local) {
+      const response = await fetch("/api/run", {
+        method: "POST", headers: {"Content-Type": "application/json"}, body: "{}",
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      return complete(data);
+    }
+    timer = setTimeout(() => failure("The Python download timed out. Try again or run locally."), 90000);
+    worker ??= new Worker("demo/python-worker.js", {type: "module"});
+    worker.onmessage = event => {
+      const response = event.data;
+      if (response.type === "progress") runStatus.textContent = response.message;
+      if (response.type === "result") complete(response.result);
+      if (response.type === "error") failure(response.message);
+    };
+    worker.onerror = () => failure("Check your connection to jsDelivr, then retry.");
+    worker.postMessage({type: "run"});
+  } catch (error) {
+    failure(error.message);
+  }
+}
+
+runButton.addEventListener("click", run);
+if (local) runStatus.textContent = "Uses your local Python installation.";
+fetch("demo/preview.json", {cache: "no-cache"})
+  .then(response => {
+    if (!response.ok) throw new Error("Preview unavailable");
+    return response.json();
+  })
+  .then(data => {
+    if (!lastResult) render(data);
+  })
+  .catch(() => {
+    if (lastResult) return;
+    const message = "Preview unavailable. Run Python checks below to rebuild the examples.";
+    document.getElementById("outcome").textContent = message;
+    if (!runButton.disabled) failure(message);
+  });

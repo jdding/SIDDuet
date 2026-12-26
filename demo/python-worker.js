@@ -1,6 +1,8 @@
 const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
 const FILES = [
   "demo/browser_example.py",
+  "analysis/comparisons/joint_scores.py",
+  "analysis/comparisons/paired_beams.jsonl",
   "analysis/comparisons/verify_results.py",
   "reports/comparisons/grid_leader_draws.json",
   "reports/comparisons/selection.json",
@@ -34,20 +36,9 @@ let runtime;
 async function initialize(base) {
   postMessage({type: "progress", message: "Loading Python in your browser…"});
   const {loadPyodide} = await import(PYODIDE_BASE + "pyodide.mjs");
-  const python = await loadPyodide({indexURL: PYODIDE_BASE});
-  const response = await fetch(new URL("PACKAGE_MANIFEST.json", base));
-  if (!response.ok) throw new Error("The resource manifest is unavailable.");
-  const manifest = await response.json();
-  const hashes = new Map(manifest.files.map(row => [row.path, row.sha256]));
-
-  postMessage({type: "progress", message: `Verifying SHA-256 hashes for ${FILES.length} release files…`});
-  for (const path of FILES) {
-    const resource = await fetch(new URL(path, base));
-    if (!resource.ok) throw new Error("Could not load " + path);
-    const bytes = new Uint8Array(await resource.arrayBuffer());
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    const actual = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
-    if (hashes.get(path) !== actual) throw new Error("Source integrity check failed: " + path);
+  const runtime = loadPyodide({indexURL: PYODIDE_BASE});
+  const [python, resources] = await Promise.all([runtime, loadFiles(base)]);
+  for (const {path, bytes} of resources) {
     const target = "/sidduet/" + path;
     python.FS.mkdirTree(target.slice(0, target.lastIndexOf("/")));
     python.FS.writeFile(target, bytes);
@@ -55,12 +46,39 @@ async function initialize(base) {
   return python;
 }
 
+async function loadFiles(base) {
+  const response = await fetch(new URL("PACKAGE_MANIFEST.json", base));
+  if (!response.ok) throw new Error("The resource manifest is unavailable.");
+  const manifest = await response.json();
+  const hashes = new Map(manifest.files.map(row => [row.path, row.sha256]));
+
+  postMessage({type: "progress", message: `Verifying SHA-256 hashes for ${FILES.length} release files…`});
+  async function verifiedFile(path) {
+    const resource = await fetch(new URL(path, base));
+    if (!resource.ok) throw new Error("Could not load " + path);
+    const bytes = new Uint8Array(await resource.arrayBuffer());
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const actual = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hashes.get(path) !== actual) throw new Error("Source integrity check failed: " + path);
+    return {path, bytes};
+  }
+
+  const resources = [];
+  const batchSize = 6;
+  for (let start = 0; start < FILES.length; start += batchSize) {
+    const batch = FILES.slice(start, start + batchSize);
+    resources.push(...await Promise.all(batch.map(verifiedFile)));
+    postMessage({type: "progress", message: `Verified ${resources.length} of ${FILES.length} files. Preparing Python…`});
+  }
+  return resources;
+}
+
 self.onmessage = async event => {
   try {
     const base = new URL("../", self.location.href);
     runtime ??= initialize(base);
     const python = await runtime;
-    postMessage({type: "progress", message: "Running shared-code calibration, Table 2 verification, coverage and pooling…"});
+    postMessage({type: "progress", message: "Checking shared codes, forecasts and click rankings…"});
     const result = await python.runPythonAsync(`
 import json, runpy
 example = runpy.run_path('/sidduet/demo/browser_example.py')

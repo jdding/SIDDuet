@@ -21,7 +21,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     ),
     "verify-comparisons": (
         "analysis/comparisons/verify_results.py",
-        "Check eligibility, daily gains, weighting and request coverage from saved aggregates.",
+        "Check saved aggregates. Use --summary for click counts and forecast gains.",
     ),
     "verify-table2": (
         "scripts/verify_table2.py",
@@ -29,7 +29,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     ),
     "validate": (
         "scripts/validate_release.py",
-        "Check SHA-256 manifest integrity and run the standard-library smoke suite.",
+        "Verify release files and run synthetic checks. Use --strict on a fresh archive.",
     ),
     "calibrate": (
         "scripts/calibrate_task_allocation.py",
@@ -49,7 +49,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     ),
     "replay-table2": (
         "scripts/replay_table2.py",
-        "Rebuild adapted Table 2 rows from provider files (or counts) and shipped maps.",
+        "Rebuild Table 2 from counts (NumPy) or licensed files (provider extra).",
     ),
     "build-content-maps": (
         "scripts/build_content_only_maps.py",
@@ -67,8 +67,6 @@ COMMAND_EXTRAS = {
     "calibrate": ("calibration", ("numpy",)),
     "inspect-groups": ("calibration", ("numpy",)),
     "replay-qilin": ("provider", ("numpy", "pyarrow")),
-    "replay-table2": ("calibration", ("numpy",)),
-    "build-content-maps": ("calibration", ("numpy",)),
 }
 
 
@@ -112,16 +110,19 @@ def main(argv: list[str] | None = None) -> int:
         script = resolve_script(rel_path)
     except FileNotFoundError as error:
         parser.error(str(error))
+    forwarded = list(parsed.args)
+    if forwarded and forwarded[0] == "--":
+        forwarded = forwarded[1:]
+    # The map builder and Table 2 determine dependencies after parsing the input type.
     extra, modules = COMMAND_EXTRAS.get(parsed.command, ("", ()))
+    if parsed.command == "replay-qilin" and any(arg in ("-h", "--help") for arg in forwarded):
+        modules = ()
     missing = [module for module in modules if find_spec(module) is None]
     if missing:
         parser.error(
             f"{parsed.command} needs {', '.join(missing)}. From the SIDDuet checkout, "
             f"run: python -m pip install -e '.[{extra}]'"
         )
-    forwarded = list(parsed.args)
-    if forwarded and forwarded[0] == "--":
-        forwarded = forwarded[1:]
     proc = subprocess.run([sys.executable, "-B", str(script), *forwarded], check=False)
     return proc.returncode
 

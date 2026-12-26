@@ -1,8 +1,13 @@
 """Separate changes in request coverage, catalog support and smoothing on a fixed SID map."""
 import argparse
 import csv
+import gzip
 import importlib.util
 import json
+import shutil
+import tempfile
+import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -105,16 +110,48 @@ def paired(stages, draws, seed, windows):
                 seed=seed, users=len(users), unit="user", fixed_fits=True, windows=windows))
 
 
+@contextmanager
+def readable_map(path):
+    """Pass plain CSVs to the frozen reader, decompressing gzip exports once."""
+    path = Path(path)
+    if path.suffix.lower() != ".gz":
+        yield path
+        return
+    with tempfile.TemporaryDirectory(prefix="sidduet-map-") as folder:
+        plain = Path(folder) / "map.csv"
+        try:
+            with gzip.open(path, "rb") as source, plain.open("xb") as target:
+                shutil.copyfileobj(source, target)
+        except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
+            raise ValueError(
+                "Cannot decompress the SID map. Supply a valid .csv.gz or a plain .csv file."
+            ) from exc
+        yield plain
+
+
+def load_map(spec, universe=None):
+    """Translate malformed CSV fields at the boundary of the frozen map reader."""
+    try:
+        return af.Mapping.from_spec(spec, universe)
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            "Check the SID map. Each row needs item_id and sid, with sid encoded "
+            "as a nonempty JSON token list."
+        ) from exc
+
+
 def analyze(folder, path, depth=None, draws=10000, seed=12121, windows=1):
     if min(draws, windows) < 1 or (depth is not None and depth < 1):
         raise ValueError("Use positive draws, window count and depth")
-    spec = dict(name="supplied", path=str(path), depth=depth)
-    m = af.Mapping.from_spec(spec)
-    data = inputs(folder)
-    keep = co.eligible_items(data["train"], m.items)
-    if not keep:
-        raise ValueError("No mapped items seen in both training tasks")
-    sub = af.Mapping.from_spec(spec, keep)
+    with readable_map(path) as csv_path:
+        spec = dict(name="supplied", path=str(csv_path), depth=depth)
+        m = load_map(spec)
+        data = inputs(folder)
+        keep = co.eligible_items(data["train"], m.items)
+        if not keep:
+            raise ValueError("No mapped items seen in both training tasks")
+        sub = load_map(spec, keep)
+
     def fit(view, kinds=None):
         if not view.collision.any():
             raise ValueError("No shared codes under one of the eligibility rules")
@@ -144,15 +181,20 @@ def analyze(folder, path, depth=None, draws=10000, seed=12121, windows=1):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True, help="Directory with train, validation and audit JSONL")
-    parser.add_argument("--map", type=Path, required=True, help="CSV with item_id and sid (JSON token list)")
+    parser.add_argument("--map", type=Path, required=True, help="CSV or CSV.gz with item_id and sid (JSON token list)")
     parser.add_argument("--depth", type=int, help="Use this many leading tokens (default: full code)")
     parser.add_argument("--draws", type=int, default=10000)
     parser.add_argument("--seed", type=int, default=12121)
     parser.add_argument("--windows", type=int, default=1, help="Number of windows in the comparison family")
     parser.add_argument("--out", type=Path, required=True, help="New directory for aggregate JSON and CSV")
     args = parser.parse_args()
-    res = analyze(args.input, args.map, args.depth, args.draws, args.seed, args.windows)
-    args.out.mkdir(parents=True, exist_ok=False)
+    try:
+        if args.out.exists():
+            parser.error("Choose a new output directory")
+        res = analyze(args.input, args.map, args.depth, args.draws, args.seed, args.windows)
+        args.out.mkdir(parents=True, exist_ok=False)
+    except (OSError, EOFError, ValueError, csv.Error, KeyError) as exc:
+        parser.error(str(exc))
     (args.out / "comparison.json").write_text(json.dumps(res, indent=2, allow_nan=False) + "\n")
     with (args.out / "stages.csv").open("w", newline="") as fp:
         w = csv.writer(fp)

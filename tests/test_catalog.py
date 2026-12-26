@@ -1,6 +1,9 @@
 """Own-data interface, stage semantics and validation guards."""
+import gzip
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +47,41 @@ class TestCatalog(unittest.TestCase):
             self.assertEqual(c[role]["n"],d[role]["n"])
         for k, v in result["contrasts"].items():
             self.assertAlmostEqual(v["change"], result["stages"][k[0]]["gap"]-result["stages"][k[-1]]["gap"])
+
+    def test_gzip_map_matches_plain_csv(self):
+        archive = self.folder / "map.csv.gz"
+        source = (self.folder / "map.csv").read_bytes()
+        archive.write_bytes(gzip.compress(source))
+        actual = self.c.analyze(self.folder, archive, depth=1, draws=200, seed=7)
+        self.assertEqual(self.analyze(), actual)
+
+    def assert_map_error(self, path, message):
+        output = self.folder / "result"
+        proc = subprocess.run(
+            [
+                sys.executable, "-B", self.c.__file__,
+                "--input", str(self.folder), "--map", str(path), "--out", str(output),
+            ],
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn(message, proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertFalse(output.exists())
+
+    def test_corrupt_deflate_stream(self):
+        archive = self.folder / "map.csv.gz"
+        data = bytearray(gzip.compress(b"item_id,sid"))
+        # Set the reserved DEFLATE block type just after the valid gzip header.
+        data[10] |= 0b110
+        archive.write_bytes(data)
+        self.assert_map_error(archive, "Cannot decompress the SID map")
+
+    def test_missing_sid_cell(self):
+        path = self.folder / "short.csv"
+        path.write_text("item_id,sid\na\n")
+        self.assert_map_error(path, "Each row needs item_id and sid")
 
     def test_isolation(self):
         before = self.analyze()

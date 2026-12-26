@@ -1,17 +1,22 @@
 # Reconstruction Protocol
 
-The synthetic workflow uses the standard library. Provider readers are optional.
-The active topology profile is `sr_sid_rolemap.topology.value_median.v2`; its
-numeric and tie contract is in `TOPOLOGY_PROFILE_V2.md`. Full counts, maps and
-joins stay local.
+Run steps 1–5 in order from the checkout root in the same shell. The examples
+use Python 3.10+ and the standard library. Step 1 creates a fresh directory
+so you can follow this guide after running `sidduet validate`. Start at step 1
+again for a new run. To see where the files went, run `echo "$REBUILD"`.
+
+The active profile is `sr_sid_rolemap.topology.value_median.v2`. Its
+[numeric and tie rules](TOPOLOGY_PROFILE_V2.md) apply to every step.
+Keep any private counts, maps and joins local.
 
 ## 1. Materialize role-label counts
 
 ```bash
-python3 -I scripts/materialize_role_label_counts.py \
+REBUILD=$(mktemp -d)
+python3 -I -B scripts/materialize_role_label_counts.py \
   --events samples/synthetic_role_events.csv \
-  --out-csv outputs/synthetic_materialized_role_label_counts.csv \
-  --out-json outputs/synthetic_role_label_materialization.json
+  --out-csv "$REBUILD/synthetic_materialized_role_label_counts.csv" \
+  --out-json "$REBUILD/synthetic_role_label_materialization.json"
 ```
 
 Normalized events use
@@ -23,10 +28,10 @@ commands are in `PREPROCESSING_PROTOCOL.md`.
 ## 2. Build the topology
 
 ```bash
-python3 -I scripts/build_role_topology.py \
-  --role-counts outputs/synthetic_materialized_role_label_counts.csv \
-  --out-csv outputs/synthetic_role_topology.csv \
-  --out-json outputs/synthetic_role_topology.json
+python3 -I -B scripts/build_role_topology.py \
+  --role-counts "$REBUILD/synthetic_materialized_role_label_counts.csv" \
+  --out-csv "$REBUILD/synthetic_role_topology.csv" \
+  --out-json "$REBUILD/synthetic_role_topology.json"
 ```
 
 The builder retains items with positive support in both roles. It uses sorted
@@ -43,42 +48,26 @@ compatible.
 ## 3. Admit a SID family
 
 ```bash
-python3 -I scripts/admit_sid_family.py \
-  --topology outputs/synthetic_role_topology.csv \
+python3 -I -B scripts/admit_sid_family.py \
+  --topology "$REBUILD/synthetic_role_topology.csv" \
   --sid-map samples/synthetic_sid_map.csv \
   --family synthetic_demo \
-  --out-csv outputs/synthetic_admission_cells.csv \
-  --out-json outputs/synthetic_admission.json
+  --out-csv "$REBUILD/synthetic_admission_cells.csv" \
+  --out-json "$REBUILD/synthetic_admission.json"
 ```
 
 A SID map uses `dataset,item_id,sid`. Admission reports coverage and collision
 structure. Outputs retain `topology_profile_id` and the exact topology-file
 `topology_sha256`; item-level joins are not emitted.
 
-For count-reference calibration on your own dataset, use the separate
-[general calibration command](COUNT_REFERENCE_CALIBRATION.md):
-
-```sh
-python3 -I scripts/calibrate_task_allocation.py \
-  --role-counts /local/new/counts.csv --sid-map supplied=/local/map.csv \
-  --draws 1999 --seed 20261104 \
-  --out-json /local/new/calibration.json --out-csv /local/new/calibration.csv
-```
-
-It accepts arbitrary dataset and map names, aggregates labels to item/task
-counts and constructs both paired-count references. Install NumPy in your own
-environment for this command. The study-specific scripts under
-`analysis/diagnostic_extension_20261019` retain their fixed input contracts and
-historical results.
-
 ## 4. Inspect within-code support
 
 ```bash
-python3 -I scripts/evaluate_collision_diagnostic.py \
-  --topology outputs/synthetic_role_topology.csv \
+python3 -I -B scripts/evaluate_collision_diagnostic.py \
+  --topology "$REBUILD/synthetic_role_topology.csv" \
   --sid-map samples/synthetic_sid_map.csv \
-  --out-csv outputs/synthetic_collision_metrics.csv \
-  --out-json outputs/synthetic_collision_metrics.json
+  --out-csv "$REBUILD/synthetic_collision_metrics.csv" \
+  --out-json "$REBUILD/synthetic_collision_metrics.json"
 ```
 
 The command ranks items by each role's support within an exact SID group and
@@ -91,19 +80,22 @@ original identity and values.
 ## 5. Attach existing scores
 
 ```bash
-python3 -I scripts/adapt_method_scores.py \
+python3 -I -B scripts/adapt_method_scores.py \
   --scores samples/synthetic_method_scores.csv \
-  --topology outputs/synthetic_role_topology.csv \
+  --topology "$REBUILD/synthetic_role_topology.csv" \
   --method-id synthetic_discriminative_ranker \
   --method-paradigm discriminative \
   --score-direction higher_is_better \
-  --out-csv outputs/synthetic_adapted_candidates.csv
+  --out-csv "$REBUILD/synthetic_adapted_candidates.csv"
 
-python3 -I scripts/evaluate_fixed_candidates.py \
-  --candidates outputs/synthetic_adapted_candidates.csv \
-  --out-csv outputs/synthetic_fixed_candidate_metrics.csv \
-  --out-json outputs/synthetic_fixed_candidate_metrics.json
+python3 -I -B scripts/evaluate_fixed_candidates.py \
+  --candidates "$REBUILD/synthetic_adapted_candidates.csv" \
+  --out-csv "$REBUILD/synthetic_fixed_candidate_metrics.csv" \
+  --out-json "$REBUILD/synthetic_fixed_candidate_metrics.json"
 ```
+
+Check the JSON summaries in `$REBUILD`. The example joins all eight items,
+with 16 within-code evaluation units and eight fixed-candidate units.
 
 Score inputs use `dataset,unit_id,role,candidate_id,is_target,score`. The adapter
 requires one target per unit and distinct finite-scored candidates, preserves
@@ -127,3 +119,21 @@ intervals as v2 results.
 Record and registry validation are included in `scripts/validate_release.py`.
 See `ROLEMAP_RECORD_PROTOCOL.md`, `METHOD_ADMISSION_PROTOCOL.md` and
 `reports/PROFILE_EVIDENCE_INDEX.json` for their scope and evidence versions.
+
+## Optional calibration with NumPy
+
+With NumPy installed, reuse the counts from step 1 to compare the observed
+allocation with two references that shuffle paired counts. This command uses
+1,999 draws for each reference.
+
+```sh
+python3 -I -B scripts/calibrate_task_allocation.py \
+  --role-counts "$REBUILD/synthetic_materialized_role_label_counts.csv" \
+  --sid-map supplied=samples/synthetic_sid_map.csv \
+  --draws 1999 --seed 20261104 \
+  --out-json "$REBUILD/calibration.json" --out-csv "$REBUILD/calibration.csv"
+```
+
+For your own data, see the [input format and installation steps](COUNT_REFERENCE_CALIBRATION.md).
+The [historical diagnostics](../analysis/diagnostic_extension_20261019/README.md)
+use the original study inputs and protocols.

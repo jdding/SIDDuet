@@ -1,10 +1,28 @@
 # Analyze your own catalog
 
-[Table 3 with your own map and Table 4 with KuaiSAR](CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+Choose the check that fits your inputs. Run each command from your checkout and keep logs and model outputs in a private directory.
 
-Run SIDDuet inside the environment that holds your data. The basic workflow needs a task-specific count table and, for code-group analysis, a mapping over the same item keys. It does not require uploading logs or retraining a recommender.
+| I have | Start here | Result |
+| --- | --- | --- |
+| A SID map and two exposure counts per item | [Calibrate and inspect groups](COUNT_REFERENCE_CALIBRATION.md) | Within-code divergence and the leading items by task |
+| A map and timestamped exposure requests | [Compare catalogs](CATALOG_AND_RANKING.md#table-3-with-your-own-data) | Held-out losses with and without catalog restriction and retuning |
+| A map, historical counts and a retriever’s code probabilities for later clicks | [Build shares and rank clicks](../examples/end_to_end/README.md) | Hits gained and lost with the same candidate codes |
+| Code probabilities and both sets of member shares already computed | [Score your own beams](CATALOG_AND_RANKING.md#score-your-own-beams) | Hit and NDCG by task |
+| Item scores for fixed candidates | [Check target coverage](#3-attach-predictions-or-test-pooling) | Metrics on all requests and on paired targets |
 
-If your table already uses the canonical count schema, pass it and a SID map directly to [`sidduet inspect-groups`](COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups). It reports exact coverage and exports high-JSD groups, including each leader’s counts and shares in both tasks, for local human inspection.
+Try the complete count-to-ranking path with three invented items, two codes and two clicks. It uses Python 3.10+ and the standard library.
+
+```sh
+python3 -I -B examples/end_to_end/run.py
+```
+
+Search gains one hit and recommendation loses one. To replace the inputs, see the [three input files and smoothing rule](../examples/end_to_end/README.md#use-your-own-retriever).
+
+## Working with counts
+
+If your table already has `dataset,item_id,role,label,count`, you can run [`sidduet inspect-groups`](COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups) directly with a SID map. It reports coverage and exports high-JSD groups with both leaders’ counts and shares.
+
+With just two counts per item, use the same `label` value (such as `all`) on every row for calibration. The calibration sums over this field. Analyses of contextual label distributions require real labels. To import a different column layout or build those analyses, follow the steps below.
 
 ## 1. Define the observation
 
@@ -63,7 +81,7 @@ required for this analysis; no provider file, quantizer fitting or model is need
 
 ## 3. Attach predictions or test pooling
 
-For model inspection, export finite scores with
+For coverage on fixed item candidates, export finite scores with
 `dataset,unit_id,role,candidate_id,is_target,score`. Each request needs one target and distinct candidates. Use the paired topology built from the count table. Check that it uses the same dataset and item keys as the scores.
 
 ```sh
@@ -82,7 +100,7 @@ zero paired requests and no covered score. The adapter keeps every candidate
 in the audit. It still requires all targets to match when the flag is omitted.
 The evaluator averages gain over exact-score ties.
 
-For a later exposure-allocation comparison, use the separate request and map interfaces in `analysis/reuse_validation/README.md`. That workflow needs declared temporal splits and stable local user identifiers for clustered intervals. It has additional input requirements beyond the count table.
+For later exposure prediction, [compare catalogs](CATALOG_AND_RANKING.md#table-3-with-your-own-data) using train, validation and audit requests with stable local user identifiers for clustered intervals.
 
 ## A real input-conversion check
 

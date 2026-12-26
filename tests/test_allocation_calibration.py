@@ -33,7 +33,10 @@ def independent_metrics(pairs, groups):
     if not values:
         return dict.fromkeys(METRICS)
     js, dis, n, events = zip(*values)
-    weighted = lambda vals, weights: sum(v * w for v, w in zip(vals, weights)) / sum(weights)
+
+    def weighted(vals, weights):
+        return sum(v * w for v, w in zip(vals, weights)) / sum(weights)
+
     return dict(zip(METRICS, (sum(js) / len(js), weighted(js, n), weighted(js, events),
                              sum(dis) / len(dis), weighted(dis, n), weighted(dis, events))))
 

@@ -71,7 +71,10 @@ def run_workflow():
         demo_payload = json.loads(demo_proc.stdout)
 
         outputs = work / "outputs"
-        load = lambda name: json.loads((outputs / name).read_text(encoding="utf-8"))
+
+        def load(name):
+            return json.loads((outputs / name).read_text(encoding="utf-8"))
+
         summary = load("public_resource_smoke_result.json")
         checks = load("interface_contract_checks.json")["checks"]
         if summary["status"] != "pass" or not all(row["passed"] for row in checks):
@@ -103,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             (
-                "default-src 'none'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; "
+                "default-src 'none'; img-src data:; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; "
                 "frame-ancestors 'none'; form-action 'none'; script-src 'nonce-"
             )
             + (nonce or "")
@@ -124,12 +127,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error": "Host is not allowed"})
         if self.path == "/health":
             return self.reply(200, {"status": "ready", "synthetic": True, **metadata()})
+        if self.path == "/demo/preview.json":
+            return self.reply(200, json.loads((ROOT / "demo/preview.json").read_text(encoding="utf-8")))
         if self.path == "/":
             nonce = secrets.token_urlsafe(18)
             body = (
-                (ROOT / "demo" / "index.html")
+                (ROOT / "index.html")
                 .read_text(encoding="utf-8")
-                .replace("__SCRIPT_NONCE__", nonce)
+                .replace('<html lang="en">', '<html lang="en" data-local="true">')
+                .replace('<link rel="stylesheet" href="demo/browser.css">',
+                         "<style>" + (ROOT / "demo/browser.css").read_text(encoding="utf-8") + "</style>")
+                .replace('<script src="demo/browser-example.js" defer></script>',
+                         f'<script nonce="{nonce}">' + (ROOT / "demo/browser-example.js").read_text(encoding="utf-8") + "</script>")
                 .encode()
             )
             return self.reply(200, body, "text/html; charset=utf-8", nonce)

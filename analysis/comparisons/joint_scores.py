@@ -98,7 +98,7 @@ def target_changes(pairs):
 
 
 def evaluate(rows, k):
-    """Keep empty beams and missing targets in the denominator for each task."""
+    """Count one row per click, including empty beams and targets outside the beam."""
     groups = defaultdict(list)
     covered = defaultdict(int)
     empty = defaultdict(int)
@@ -146,7 +146,7 @@ def main():
     parser.add_argument(
         "jsonl",
         type=Path,
-        help="One request per line, with its target, code scores and member shares",
+        help="One clicked row per line. Repeat the same beam for multiple clicks on a request.",
     )
     parser.add_argument("--k", type=int, default=10, help="Item rank cutoff (default: 10)")
     args = parser.parse_args()

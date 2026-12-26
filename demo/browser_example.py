@@ -332,6 +332,22 @@ def _load_published_summaries() -> dict:
     return {"table4": table4, "table3": table3, "cohort_sensitivity": cohort_sens}
 
 
+def ranking_examples():
+    """Score both fixed beams with the same tie policy as the command line."""
+    base = ROOT / "analysis/comparisons"
+    score = runpy.run_path(str(base / "joint_scores.py"))["score"]
+    rows = (base / "paired_beams.jsonl").read_text(encoding="utf-8").splitlines()
+    examples = {}
+    for line in rows:
+        request = json.loads(line)
+        examples[request["task"]] = {
+            "target": request["target"],
+            "codes": request["codes"],
+            "metrics": {str(k): score(request, k) for k in (1, 2, 3, 10)},
+        }
+    return examples
+
+
 def run_example() -> dict:
     steps = []
     scripts = str(ROOT / "scripts")
@@ -473,6 +489,7 @@ def run_example() -> dict:
             "status": "pass",
             "version": compare["version"],
             "comparisons": compare,
+            "beams": ranking_examples(),
             "synthetic": True,
             "workflow1": workflow1,
             "table2": table2_rows,
@@ -490,5 +507,16 @@ def run_example() -> dict:
         }
 
 
+def preview(result):
+    """Strip machine details when generating the checked-in interactive preview."""
+    return {key: value for key, value in result.items() if key not in ("python", "steps")}
+
+
 if __name__ == "__main__":
-    print(json.dumps(run_example()))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preview", action="store_true", help="Print the portable demo snapshot")
+    args = parser.parse_args()
+    result = run_example()
+    print(json.dumps(preview(result) if args.preview else result, allow_nan=False))

@@ -22,16 +22,23 @@ methods or full serving-system reproductions.
 
 Obtain the original Qilin Parquet snapshot from the
 [official dataset release](https://huggingface.co/datasets/THUIR/Qilin), under
-its access terms. Keep those files and all generated request/fitted/score files
-outside this public checkout. The extractor verifies the original source hashes;
-a newer or different snapshot requires an explicitly revised protocol. The
+its access terms. Use the [recorded revision and file hashes](QILIN_CALIBRATION_INPUTS.json).
+The temporal extractor checks the hashes of the request files it reads. Keep
+provider files, request rows, fitted probabilities and scores outside the public
+checkout. A changed input requires a revised protocol. The
 included maps avoid quantizer retraining; fitting categorical counts remains
 part of the replay.
 
-From the resource root, first install the optional NumPy/PyArrow dependencies
-in your own environment if needed, then change into this directory:
+The historical temporal replay uses [NumPy 1.26.4 and PyArrow 21.0.0](../../analysis/reuse_validation/requirements-research.txt).
+Use a separate Python 3.12 virtual environment for these pins. The
+[training-only eligibility replay](../../analysis/cohort_sensitivity/README.md)
+uses NumPy 2.3.5 and can reuse the exported request directories.
+
+From the checkout root, activate the dedicated environment and install the
+dependencies. Replace both absolute paths below before running the commands.
 
 ```bash
+python3 -m pip install -r analysis/reuse_validation/requirements-research.txt
 cd data/native_exports
 export RESEARCH=../../analysis/reuse_validation
 export PROVIDER_ROOT=/path/to/original/qilin/provider_snapshot

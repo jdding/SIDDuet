@@ -1,0 +1,31 @@
+name: Publish SIDDuet v0.7.0
+on:
+  push:
+    tags:
+      - v0.7.0
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'jdding/SIDDuet' && github.ref == 'refs/tags/v0.7.0' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the verified tag as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.7.0 --repo jdding/SIDDuet --verify-tag --latest \
+            --title "SIDDuet v0.7.0 · Replay clicks and use your own data" --notes-file - <<'NOTES'
+          [Try the demo](https://jdding.github.io/SIDDuet/) · [Quickstart](https://github.com/jdding/SIDDuet/blob/v0.7.0/ARTIFACT_QUICKSTART.md) · [Use your own data](https://github.com/jdding/SIDDuet/blob/v0.7.0/examples/end_to_end/README.md)
+
+          - Compare pooled and task-specific rankings at four cutoffs, then run Python checks in the browser or offline.
+          - Join historical counts, an item-to-code map and retriever scores in one local example.
+          - Check the paper totals with `verify-comparisons --summary` and verify a fresh download with `validate --strict`.
+          - Install the provider readers together and read compressed catalog maps directly.
+
+          The [paper snapshot v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2), study results and catalog maps are unchanged. The source archive excludes provider logs. [Licenses](https://github.com/jdding/SIDDuet/blob/v0.7.0/LICENSE)
+          NOTES

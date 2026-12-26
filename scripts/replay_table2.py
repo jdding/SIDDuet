@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from importlib.util import find_spec
 from pathlib import Path
 import subprocess
 import sys
@@ -47,12 +48,12 @@ def main() -> None:
     group.add_argument(
         "--provider-root",
         type=Path,
-        help="Local provider directory (Qilin HF snapshot or KuaiSAR_final).",
+        help="Local Qilin snapshot (PyArrow) or KuaiSAR_final (pandas). Install .[provider].",
     )
     group.add_argument(
         "--role-counts",
         type=Path,
-        help="Pre-materialized paired role_counts CSV for the selected dataset.",
+        help="Paired counts CSV. Requires only NumPy (.[calibration]).",
     )
     parser.add_argument(
         "--include-content-sensitivity",
@@ -65,6 +66,17 @@ def main() -> None:
     parser.add_argument("--out-csv", type=Path, required=True)
     args = parser.parse_args()
 
+    modules = ["numpy"]
+    extra = "calibration"
+    if args.provider_root is not None:
+        extra = "provider"
+        modules.append("pyarrow" if args.dataset == "qilin" else "pandas")
+    missing = [name for name in modules if find_spec(name) is None]
+    if missing:
+        parser.error(
+            f"{args.dataset} replay needs {', '.join(missing)}. "
+            f"Run python -m pip install -e '.[{extra}]' in the SIDDuet checkout."
+        )
     if args.out_json.exists() or args.out_csv.exists():
         parser.error("outputs must use fresh paths")
 

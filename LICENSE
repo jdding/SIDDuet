@@ -2,17 +2,21 @@ SPDX-License-Identifier: MIT AND CC-BY-4.0 AND Apache-2.0 AND CC-BY-NC-SA-4.0
 
 Copyright (c) 2026 Jiandong Ding
 
-Code in `sidduet/`, `scripts/`, and `analysis/` is released under the MIT License. Documentation, paper
+SIDDuet source code, including the CLI, analyses, demo and examples, is released under the MIT License. Documentation, paper
 source tables/figures, and aggregate summaries are released under CC BY 4.0
 unless a file states otherwise.
 
-Narrow provider-derived data exception: only the three item-to-code CSVs in
-`data/native_exports/native_maps/` and `data/native_exports/cohort.csv` and
-`cohort.json` are included as derived Qilin catalog exports under Apache-2.0
-terms and attribution. See `data/native_exports/LICENSE-QILIN.txt` and
-`data/native_exports/NOTICE.md`. This exception does not relicense upstream
-source code or authorize redistribution of other full mappings, role-label
-joins, requests, users, sessions, queries, histories, trajectories or raw data.
+Provider-derived catalog files retain their upstream terms.
+
+- Qilin: the three item-to-code CSVs in data/native_exports/native_maps/,
+  data/native_exports/cohort.csv and cohort.json, and the four
+  data/adapted_maps/qilin_*.csv.gz maps are covered by Apache-2.0.
+  See data/native_exports/NOTICE.md and data/adapted_maps/NOTICE.md.
+- KuaiSAR: the four data/adapted_maps/kuaisar_*.csv.gz maps are covered by
+  CC BY-NC-SA 4.0. See data/adapted_maps/NOTICE.md for attribution and terms.
+
+These terms apply to the specified files. Upstream code and raw logs retain
+their original terms. See docs/ETHICS_AND_LICENSE.md for the data sources.
 
 Checkpoint exception: the self-trained numerical tensor parts under
 `weights/unisar_kuaisar_v1/` use CC BY-NC-SA4.0, preserving attribution,

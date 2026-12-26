@@ -27,24 +27,41 @@ Unique codes include singletons. The Groups column in Table 2 counts only codes 
 
 ## Independent Table 2 Replay
 
-With local licensed Qilin Parquet files or KuaiSAR CSV files, run `sidduet replay-table2` (which supports `.csv.gz` maps directly via `scripts/sid_map_io.py`):
+Use the [licensed provider files](../../docs/PREPROCESSING_PROTOCOL.md) for
+the dataset you want to check. From the checkout root, install the CLI in a
+virtual environment and create a fresh output directory. Replace the input
+paths below with your local directories.
 
 ```sh
-# Rebuild all three Qilin adapted Table 2 rows (plus optional content-only sensitivity)
-sidduet replay-table2 \
-  --dataset qilin \
-  --provider-root /path/to/qilin/snapshot \
-  --include-content-sensitivity \
-  --out-json /tmp/qilin_table2.json \
-  --out-csv /tmp/qilin_table2.csv
-
-# Rebuild all three KuaiSAR adapted Table 2 rows (plus optional content-only sensitivity)
-sidduet replay-table2 \
-  --dataset kuaisar \
-  --provider-root /path/to/KuaiSAR_final \
-  --include-content-sensitivity \
-  --out-json /tmp/kuaisar_table2.json \
-  --out-csv /tmp/kuaisar_table2.csv
+python -m pip install -e '.[provider]'
+OUT=$(mktemp -d)
+Q=/path/to/qilin/snapshot
+K=/path/to/KuaiSAR_final
 ```
 
-To rebuild the Qilin GenSAR shared two-token prefix row, run `sidduet replay-qilin`. See [NOTICE.md](NOTICE.md) and [PROVENANCE.json](PROVENANCE.json) for hashes and upstream license terms.
+Each command reads three adapted maps directly from this directory.
+The `--include-content-sensitivity` flag adds a fourth map, Content RQ.
+The reports contain two references per map.
+
+```sh
+sidduet replay-table2 --dataset qilin --provider-root "$Q" \
+  --include-content-sensitivity \
+  --out-json "$OUT/qilin_table2.json" --out-csv "$OUT/qilin_table2.csv"
+
+sidduet replay-table2 --dataset kuaisar --provider-root "$K" \
+  --include-content-sensitivity \
+  --out-json "$OUT/kuaisar_table2.json" --out-csv "$OUT/kuaisar_table2.csv"
+```
+
+For the ninth row, use the [pinned Qilin snapshot](../native_exports/QILIN_CALIBRATION_INPUTS.json)
+and the GenSAR shared two-token prefix.
+
+```sh
+sidduet replay-qilin --provider-root "$Q" --out-json "$OUT/qilin_gensar.json"
+```
+
+To check the printed reference means for the six adapted maps, run
+`sidduet verify-table2` on the archived draws. Provider replay uses a
+[separate deterministic random stream](../../docs/COUNT_REFERENCE_CALIBRATION.md),
+so reference means may differ slightly. See [NOTICE.md](NOTICE.md) and
+[PROVENANCE.json](PROVENANCE.json) for hashes and license terms.

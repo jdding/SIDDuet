@@ -1,0 +1,7 @@
+dataset,item_id,role,label,count
+demo,a,search,all,4
+demo,a,rec,all,1
+demo,b,search,all,1
+demo,b,rec,all,4
+demo,c,search,all,2
+demo,c,rec,all,2

@@ -99,9 +99,11 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn(version, (ROOT / f).read_text())
         self.assertEqual(release["table_numbers"]["forecast"], 3)
         self.assertEqual(release["table_numbers"]["click_ranking"], 4)
-        for page in ("index.html", "demo/index.html"):
-            text = (ROOT / page).read_text()
-            self.assertIn("Table 3", text)
-            self.assertIn("Table 4", text)
-            for target in ("compare-weight", "compare-reach", "compare-cohort", "compare-days", "compare-steps", "compare-ranking"):
-                self.assertEqual(text.count('id="' + target + '"'), 1)
+        # Pages and the offline server share one template.
+        text = (ROOT / "index.html").read_text()
+        for table in ("Table 3", "Table 4"):
+            self.assertIn(table, text)
+        for target in ("compare-weight", "compare-reach", "compare-cohort", "compare-days",
+                       "compare-steps", "compare-ranking"):
+            self.assertEqual(text.count('id="' + target + '"'), 1)
+        self.assertIn('href="../"', (ROOT / "demo/index.html").read_text())

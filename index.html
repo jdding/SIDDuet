@@ -3,50 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SIDDuet · Three Diagnostic Workflows</title>
+  <title>SIDDuet · Semantic IDs across search and recommendation</title>
+  <meta name="description" content="Inspect shared semantic IDs, compare exposure forecasts and replay rankings on fixed candidate codes.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="demo/browser.css">
-  <script src="demo/browser-example.js" defer></script>
 </head>
 <body>
-<main>
   <header>
-    <div class="eyebrow">SIDDuet / v0.6.2</div>
-    <h1>Semantic IDs across Search and Recommendation</h1>
-    <p class="lede">When search and recommendation favor different items under the same semantic ID, does ranking them differently recover more clicks?</p>
-    <nav aria-label="Resource links">
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md">Quickstart</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/BRING_YOUR_OWN_DATA.md">Use your own data</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/COUNT_REFERENCE_CALIBRATION.md">Count-reference calibration</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/analysis/comparisons/README.md">Paper results</a>
-      <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/CATALOG_AND_RANKING.md#score-your-own-beams">Use your own code scores</a>
-    </nav>
-  </header>
-
-  <aside class="notice">
-    <strong>Try the examples in your browser.</strong>
-    Choose a shared code to compare its members, then open the third tab to see which clicks changed rank. The first run loads Python and checks the example files against their SHA-256 digests. No upload is needed.
-  </aside>
-
-  <div class="action">
-    <button id="run" type="button">Run all three workflows</button>
-    <span id="status" role="status" aria-live="polite">Ready. The first run loads Python in your browser; repeat runs reuse the runtime.</span>
-  </div>
-
-  <section class="results" id="results" hidden>
-    <div class="tabs" role="tablist" aria-label="SIDDuet workflows">
-      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="wf1">1. Shared Codes &amp; Calibration</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="wf2">2. Prediction Coverage</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="wf3">3. Temporal Pooling</button>
+    <div class="wrap mast">
+      <a class="brand" href="#rankings"><span aria-hidden="true"></span>SIDDuet</a>
+      <span class="version">v0.7.0</span>
+      <nav aria-label="Resources">
+        <a href="#checks">Verify results</a>
+        <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/ARTIFACT_QUICKSTART.md">Quickstart</a>
+        <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/examples/end_to_end/README.md">Use your data</a>
+        <a href="https://github.com/jdding/SIDDuet/tree/v0.7.0">GitHub ↗</a>
+      </nav>
     </div>
-
-    <!-- WORKFLOW 1 -->
-    <div data-panel="wf1">
-      <h2>Workflow 1 · Shared-code allocation &amp; count-matched calibration</h2>
-
-      <h3>1A. Inspect collision groups by allocation JSD <span class="badge">Live Python</span></h3>
-      <div class="scroll">
-        <table>
+  </header>
+  <main class="wrap">
+    <div class="tabs" role="tablist" aria-label="Workflows">
+      <button role="tab" id="tab-codes" aria-controls="codes" data-tab="codes">Inspect shared IDs</button>
+      <button role="tab" id="tab-forecasts" aria-controls="forecasts" data-tab="forecasts">Compare forecasts</button>
+      <button role="tab" id="tab-rankings" aria-controls="rankings" data-tab="rankings">Replay rankings</button>
+    </div>
+    <noscript>Enable JavaScript for the demo, or follow the <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/ARTIFACT_QUICKSTART.md">Python quickstart</a>.</noscript>
+    <section role="tabpanel" aria-labelledby="tab-rankings" id="rankings" data-panel="rankings">
+      <h1>Can we recover the clicked item?</h1>
+      <p class="lede">Keep the same two semantic IDs and their scores. Change how each ID shares its probability among items.</p>
+      <div class="experiment">
+        <div class="choices">
+          <h2>Try a synthetic click</h2>
+          <fieldset><legend>Task</legend>
+            <div class="segment">
+              <label><input name="task" type="radio" value="search" checked><span>Search</span></label>
+              <label><input name="task" type="radio" value="rec"><span>Recommendation</span></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Rank cutoff (K)</legend>
+            <div class="segment">
+              <label><input type="radio" name="k" value="1" checked><span>1</span></label>
+              <label><input type="radio" name="k" value="2"><span>2</span></label>
+              <label><input type="radio" name="k" value="3"><span>3</span></label>
+              <label><input type="radio" name="k" value="10"><span>10</span></label>
+            </div>
+          </fieldset>
+          <p class="hint">A and B share code X (60%). C holds all of code Y (40%). Each task has its own clicked item.</p>
+          <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/examples/end_to_end/README.md">Run this example locally ↗</a>
+        </div>
+        <div class="chart" aria-live="polite">
+          <div class="chart-head">
+            <h2 id="outcome">Loading the example…</h2>
+            <span id="change"></span>
+          </div>
+          <div class="comparison">
+            <div><h3>Pooled</h3><div id="pool-order"></div></div>
+            <canvas id="links" aria-hidden="true"></canvas>
+            <div><h3 id="task-label">Search</h3><div id="task-order"></div></div>
+          </div>
+          <p id="metric-line"></p>
+          <p class="hint" id="explain"></p>
+        </div>
+      </div>
+      <details class="formula">
+        <summary>How do scores and ties work?</summary>
+        <p>Item score = code probability × within-code share. A and B split X equally when pooled. With separate shares, A gets 75% of X in search and B gets 75% in recommendation. C keeps 100% of Y.</p>
+        <p>Tied items share credit across all possible orders. At K = 2, A and B tie for the last pooled spot, so each receives half a hit. At K = 3 or 10 every item fits, but discounted gain still depends on rank.</p>
+      </details>
+      <article>
+        <h2>KuaiSAR · What changed in the top ten?</h2>
+        <p>A count-based retriever kept the same 50 codes for each click. Among <strong id="n-catalog"></strong> in-catalog clicks, the top ten changed on <strong id="n-lists"></strong> rows, including reordering and shifts in tie credit. Repeated lists count once per click.</p>
+        <div class="findings">
+          <div><strong id="n-changed"></strong>Clicked item’s Hit or NDCG changed</div>
+          <div><strong id="n-discount"></strong>Only NDCG changed</div>
+          <div><strong id="n-gained"></strong>Hits gained</div>
+          <div><strong id="n-lost"></strong>Hits lost</div>
+        </div>
+        <p id="compare-changes"></p>
+        <p id="coverage-line"></p>
+<div class="scroll" tabindex="0">
+<table>
+<caption>Table 4 · Two days of logged clicks. Hit@10 is a percentage. Hit changes and intervals are in percentage points (pp). NDCG uses fractions.</caption>
+<thead><tr><th>Scope</th><th>Measure</th><th>Pool</th><th>Task</th><th>Change</th><th>95% family interval</th></tr></thead>
+<tbody id="compare-ranking"></tbody>
+</table>
+</div>
+        <p class="note">Intervals cluster by user and adjust for two metrics within each scope. The catalog subset is exploratory. <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/docs/CATALOG_AND_RANKING.md#table-4-on-kuaisar">Check the calculation ↗</a></p>
+      </article>
+      <details>
+        <summary>Which targets have history in both tasks?</summary>
+        <p>In this separate fixed-candidate analysis, the covered subset keeps requests whose target appeared in both tasks. The full score retains every request.</p>
+<div class="scroll" tabindex="0">
+<table>
+          <caption>Synthetic example · Two requests per task.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Paired targets / all requests</th>
+              <th scope="col">Full-test NDCG@10</th>
+              <th scope="col">Covered NDCG@10</th>
+            </tr>
+          </thead>
+          <tbody id="wf2-synth-metrics"></tbody>
+        </table>
+</div><div class="scroll" tabindex="0">
+<table>
+          <caption>UniSAR on processed KuaiSAR · Archived scores for 100 candidates per request. Intervals use 2,000 user-cluster draws.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Paired-target coverage</th>
+              <th scope="col">Full-test NDCG@10</th>
+              <th scope="col">Covered NDCG@10</th>
+              <th scope="col">Covered − Full 95% CI</th>
+            </tr>
+          </thead>
+          <tbody id="wf2-table4"></tbody>
+        </table>
+</div>
+      </details>
+    </section>
+    <section role="tabpanel" aria-labelledby="tab-codes" id="codes" data-panel="codes" hidden>
+      <h1>Who leads within a shared ID?</h1>
+      <p class="lede">Pick a code to compare the exposure shares of its members. Larger Jensen–Shannon divergence (JSD) means a larger difference between the two traffic distributions.</p>
+      <article class="inspector">
+        <div class="inspector-head">
+          <h2>Exposure by item</h2>
+          <label>Synthetic code <select id="group-select"></select></label>
+        </div>
+        <p id="member-note"></p>
+        <div id="member-bars"></div>
+        <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/docs/COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups">Inspect your own groups ↗</a>
+      </article>
+      <details><summary>Compare the two synthetic groups and shuffled counts</summary>
+<div class="scroll" tabindex="0">
+<table>
           <caption><span id="wf1-map-coverage"></span> Percentiles use all collision groups. Each leader has a count and within-group share for search (S) and recommendation (R).</caption>
           <thead>
             <tr>
@@ -63,22 +154,8 @@
           </thead>
           <tbody id="wf1-groups"></tbody>
         </table>
-      </div>
-
-      <p>For upper-tail human inspection on your own counts and map, use <a href="docs/COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups"><code>sidduet inspect-groups</code></a>. A high JSD alone does not justify a code split.</p>
-
-      <div class="inspector">
-        <div class="inspector-head">
-          <strong>Inspect member traffic shares within a shared code</strong>
-          <label for="group-select">Group: <select id="group-select"></select></label>
-        </div>
-        <p id="member-note" class="note"></p>
-        <div id="member-bars"></div>
-      </div>
-
-      <h3>1B. Count-matched permutation calibration (synthetic fixture) <span class="badge">Live Python</span></h3>
-      <div class="scroll">
-        <table>
+</div><div class="scroll" tabindex="0">
+<table>
           <caption>Intact count pairs (S<sub>i</sub>, R<sub>i</sub>) shuffled within log<sub>2</sub> volume bands and exact total strata (199 draws).</caption>
           <thead>
             <tr>
@@ -90,12 +167,14 @@
           </thead>
           <tbody id="wf1-cal"></tbody>
         </table>
-      </div>
-
-      <h3>1C. Verify the six adapted Table 2 rows with <code>scripts/verify_table2.py</code> <span class="badge published">Archived study · live check</span></h3>
-      <div class="scroll">
-        <table>
-          <caption>The six adapted rows have 1,999 saved draw means per reference. Their means, p-values and adjustments are recomputed here. The GenSAR prefix row uses the <a href="ARTIFACT_QUICKSTART.md#2-replay-qilin-gensar-shared-prefix-calibration-from-public-inputs">Qilin provider-input replay</a>.</caption>
+</div>
+      </details>
+      <article>
+        <h2>Does popularity explain the split?</h2>
+        <p>Compare each observed JSD with shuffles that preserve either a range of total exposures or the exact total. Each shared code receives equal weight.</p>
+<div class="scroll" tabindex="0">
+<table>
+          <caption>Table 2 · Six adapted maps. Each reference uses 1,999 archived draws. A disjoint group has no item leading both tasks.</caption>
           <thead>
             <tr>
               <th scope="col">Dataset</th>
@@ -109,63 +188,38 @@
           </thead>
           <tbody id="wf1-table2"></tbody>
         </table>
-      </div>
-      <h3>1D. Does weighting change the conclusion?</h3>
-<div class="scroll">
-  <table>
+</div>
+        <p class="note">The GRID runs use two updates per level. <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/ARTIFACT_QUICKSTART.md#1-verify-table-2-from-the-release">Rebuild all nine comparisons from provider data ↗</a></p>
+      </article>
+      <details><summary>Does weighting change the conclusion?</summary>
+<div class="scroll" tabindex="0">
+<table>
     <caption>KuaiSAR · How often do the two tasks have no common leader? All rows use one short GRID run (two updates per level) and 1,999 exact-total shuffles.</caption>
     <thead><tr><th scope="col">Weight per code</th><th scope="col">Observed</th><th scope="col">Reference</th><th scope="col">Two-sided p</th><th scope="col">JSD</th><th scope="col">Ref. JSD</th></tr></thead>
     <tbody id="compare-weight"></tbody>
   </table>
 </div>
-<p id="compare-small" class="note"></p>
-    </div>
-
-    <!-- WORKFLOW 2 -->
-    <div data-panel="wf2" hidden>
-      <h2>Workflow 2 · Paired-target prediction coverage vs. full-test ranking</h2>
-      <h3>2A. Synthetic paired-target audit <span class="badge">Live Python</span></h3>
-      <div class="scroll">
-        <table>
-          <caption>One target per task has paired observations. Every request and candidate stays in the full-test score. The covered score uses requests whose targets have paired observations.</caption>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">Paired targets / all requests</th>
-              <th scope="col">Full-test NDCG@10</th>
-              <th scope="col">Covered NDCG@10</th>
-            </tr>
-          </thead>
-          <tbody id="wf2-synth-metrics"></tbody>
-        </table>
-      </div>
-
-      <h3>2B. UniSAR / KuaiSAR audit summary (paired targets) <span class="badge published">Archived result</span></h3>
-      <div class="scroll">
-        <table>
-          <caption>Loaded from shipped <code>reports/model_reuse/RESULTS.json</code> (100 original candidates; exact-score tie averaging; 2,000-draw user-cluster 95% CI for Covered minus Full).</caption>
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col">Paired-target coverage</th>
-              <th scope="col">Full-test NDCG@10</th>
-              <th scope="col">Covered NDCG@10</th>
-              <th scope="col">Covered − Full 95% CI</th>
-            </tr>
-          </thead>
-          <tbody id="wf2-table4"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- WORKFLOW 3 -->
-    <div data-panel="wf3" hidden>
-      <h2>Workflow 3 · Pooled vs. task-conditioned exposure forecasting</h2>
-
-      <h3>3A. Smoothing rules on synthetic counts <span class="badge">Live Python</span></h3>
-      <div class="scroll">
-        <table>
-          <caption>Each rule uses the same held-out share of synthetic counts. Smoothing strengths are fixed. This example illustrates the estimators and uses log loss in nats.</caption>
+        <p id="compare-small" class="note"></p>
+      </details>
+    </section>
+    <section role="tabpanel" aria-labelledby="tab-forecasts" id="forecasts" data-panel="forecasts" hidden>
+      <h1>When should we pool counts?</h1>
+      <p class="lede">Compare forecasts of which items the system will show. A positive gain means that using task information lowered log loss.</p>
+      <article>
+        <h2>What did we gain on KuaiSAR?</h2>
+<div class="scroll" tabindex="0">
+<table>
+<caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
+<thead><tr><th>Date (UTC+8)</th><th>Scored / mapped events</th><th>Pooled loss</th><th>Mean gain [CI], nats</th></tr></thead>
+<tbody id="compare-days"></tbody>
+</table>
+</div>
+        <p>These estimates measure exposure. <a href="#rankings">Check whether clicked items moved up ↗</a></p>
+      </article>
+      <details><summary>Compare three smoothing rules on synthetic counts</summary>
+<div class="scroll" tabindex="0">
+<table>
+          <caption>Fixed strengths and one held-out set. Lower log loss in nats is better.</caption>
           <thead>
             <tr>
               <th scope="col">Estimator</th>
@@ -176,12 +230,13 @@
           </thead>
           <tbody id="wf3-synth"></tbody>
         </table>
-      </div>
-
-      <h3>3B. Qilin two-window pooling summary (Table 3) <span class="badge published">Archived result</span></h3>
-      <div class="scroll">
-        <table>
-          <caption>Pooled minus selected task-conditioned macro loss (10<sup>−3</sup> nats). GAOQ Prefix (2) selects shrinkage in both windows. Brackets show 99.50% marginal user-cluster intervals (40,000 draws), targeting 95.00% family coverage.</caption>
+</div>
+      </details>
+      <article>
+        <h2>Which Qilin prefixes benefited?</h2>
+<div class="scroll" tabindex="0">
+<table>
+          <caption>Table 3 · Pooled minus task-conditioned loss in 10⁻³ nats. Intervals use 40,000 user draws and 95% family coverage across ten comparisons.</caption>
           <thead>
             <tr>
               <th scope="col">Code view</th>
@@ -191,54 +246,34 @@
           </thead>
           <tbody id="wf3-table3"></tbody>
         </table>
-      </div>
-
-      <h3>3C. Does high divergence help choose groups?</h3>
-<div class="scroll">
-  <table>
+</div>
+        <a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/docs/CATALOG_AND_RANKING.md">Compare your own forecasts ↗</a>
+      </article>
+      <details><summary>Does high divergence help choose groups?</summary>
+<div class="scroll" tabindex="0">
+<table>
     <caption>Qilin · What if only half the eligible groups keep task-specific forecasts? A request counts once if it contains any selected group.</caption>
     <thead><tr><th scope="col">Window</th><th scope="col">Chosen / eligible</th><th scope="col">Scored</th><th scope="col">High JSD reach</th><th scope="col">Expected random reach</th><th scope="col">Gain over random [CI]</th></tr></thead>
     <tbody id="compare-reach"></tbody>
   </table>
 </div>
-<div class="table-wrap">
+        <p>Positive values favor selecting high-JSD groups. Both intervals for the loss reduction relative to random selection (10⁻³ nats) include zero. The selected groups reached more requests.</p>
+      </details>
+      <details><summary>How do catalog coverage and tuning change the answer?</summary>
+<div class="scroll" tabindex="0">
 <table>
 <caption>Qilin · Which task benefits more? Each row uses its own catalog, fitted rules and scored requests. Gains are pooled minus task-conditioned log loss in nats per request.</caption>
 <thead><tr><th>Window</th><th>Item rule</th><th>Requests</th><th>Search gain</th><th>Rec. gain</th><th>Mean gain</th></tr></thead>
 <tbody id="compare-cohort"></tbody>
 </table>
-</div>
-<p class="note" id="compare-difference"></p>
-<div class="table-wrap">
+</div><p id="compare-difference"></p><div class="scroll" tabindex="0">
 <table>
 <caption>Qilin · Four hours. Keep the scored requests fixed from B through D. Gains in nats per request.</caption>
 <thead><tr><th>Comparison</th><th>Items</th><th>Requests</th><th>Search gain</th><th>Rec. gain</th><th>Search − rec.</th></tr></thead>
 <tbody id="compare-steps"></tbody>
 </table>
-</div>
-<p class="note" id="compare-control"></p>
-<div class="table-wrap">
+</div><p id="compare-control"></p><div class="scroll" tabindex="0">
 <table>
-<caption>Table 4 · KuaiSAR clicks on May 29–30. Same 50 codes, different within-code shares. The two tasks have equal weight.</caption>
-<thead><tr><th>Scope</th><th>Measure</th><th>Pool</th><th>Task</th><th>Change</th><th>95% family interval</th></tr></thead>
-<tbody id="compare-ranking"></tbody>
-</table>
-</div>
-<p id="compare-changes" class="note"></p>
-<p class="note">We kept items seen in both tasks before the cutoff. Of 755,179 clicks, 44,902 were on these items and 28,974 had the right code in the top 50. All other clicks count as misses. Intervals use user clusters and adjust for two metrics per scope. The catalog subset is exploratory.</p>
-<div class="table-wrap">
-<table>
-<caption>KuaiSAR · Fixed behavior RQ map. Each observation is one logged row. The intervals cover both days jointly.</caption>
-<thead><tr><th>Date (UTC+8)</th><th>Scored / mapped events</th><th>Pooled loss</th><th>Mean gain [CI], nats</th></tr></thead>
-<tbody id="compare-days"></tbody>
-</table>
-</div>
-<p class="note">The demo recomputes counts and contrasts from aggregates. Intervals were computed offline with users as clusters.</p>
-
-<p class="note">Positive values favor the high-JSD rule. Both adjusted intervals for the reduction in loss (10<sup>−3</sup> nats) include zero. The rule reached more requests than expected from a random choice of the same number of groups.</p>
-      <h3>3D. Training-only cohort sensitivity (GenSAR shared prefix) <span class="badge published">Archived sensitivity check</span></h3>
-      <div class="scroll">
-        <table>
           <caption>Restricting eligibility to items observed in both tasks before the cutoff (10<sup>−3</sup> nats; 95% family-adjusted intervals).</caption>
           <thead>
             <tr>
@@ -250,20 +285,25 @@
           </thead>
           <tbody id="wf3-cohort"></tbody>
         </table>
+</div>
+      </details>
+    </section>
+    <aside id="checks" class="checks" aria-labelledby="checks-title">
+      <h2 id="checks-title">Verify the published results</h2>
+      <p id="scope">The preview uses saved example outputs. Run Python to rescore the examples and check the released aggregates. Confidence intervals were computed offline.</p>
+      <div class="action"><button id="run" type="button">Run Python checks</button>
+        <span id="status" role="status" aria-live="polite">The first run downloads Python from jsDelivr.</span>
       </div>
-    </div>
-
-    <details>
-      <summary>Executed release scripts and integrity check</summary>
-      <ul id="steps"></ul>
-      <p id="runtime" class="note"></p>
-    </details>
-  </section>
-
-  <footer>
-    Python runs locally in your browser via a pinned Pyodide runtime; source and report hashes are checked against <code>PACKAGE_MANIFEST.json</code> before execution.
-    Full provider-file reconstruction and UniSAR replay instructions are in <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md">ARTIFACT_QUICKSTART.md</a>.
-  </footer>
-</main>
+      <div id="fallback" hidden>
+        <p>Use Python 3.10+ in the <a href="https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.0">unpacked release</a> to verify locally.</p>
+        <code>python3 -I -B analysis/comparisons/verify_results.py --summary</code>
+      </div>
+      <details id="steps-details" hidden><summary>Execution details</summary>
+        <p id="runtime"></p><ul id="steps"></ul>
+      </details>
+    </aside>
+    <footer><a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/analysis/comparisons/README.md">Result guide</a><a href="https://github.com/jdding/SIDDuet/blob/v0.7.0/docs/LOCAL_DEMO.md">Offline demo</a><a href="https://github.com/jdding/SIDDuet/tree/v0.6.2">Paper version v0.6.2</a></footer>
+  </main>
+  <script src="demo/browser-example.js" defer></script>
 </body>
 </html>

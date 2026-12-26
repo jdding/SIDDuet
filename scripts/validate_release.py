@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -31,7 +31,9 @@ def checksum_rows() -> dict[str, str]:
     for line in (ROOT / "CHECKSUMS.sha256").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        digest, rel = line.split("  ", 1)
+        digest, separator, rel = line.partition("  ")
+        if not separator or not rel or rel in rows:
+            raise ValueError(f"Invalid or duplicate CHECKSUMS.sha256 entry: {line}")
         rows[rel] = digest
     return rows
 
@@ -336,38 +338,62 @@ def current_profile_issues() -> list[str]:
         issues.append("current_case_profile_mismatch")
     if case["topology_sha256"] != proof["datasets"]["kuaisar"]["topology_csv_sha256"]:
         issues.append("current_case_output_binding_mismatch")
-    index = json.loads((ROOT / "reports/PROFILE_EVIDENCE_INDEX.json").read_text())
     return issues
 
 
-def inventory_issues() -> list[str]:
+def extra_paths(expected: set[str]) -> list[str]:
+    """Report an untracked directory once, without descending into a local environment."""
+    folders = {parent for name in expected for parent in Path(name).parents}
+    extra = []
+    for folder in folders:
+        directory = ROOT / folder
+        if not directory.is_dir() or directory.is_symlink():
+            continue
+        for child in directory.iterdir():
+            path = child.relative_to(ROOT)
+            if path.as_posix() in expected or path.as_posix() in {".git", "outputs"}:
+                continue
+            if path in folders and child.is_dir() and not child.is_symlink():
+                continue
+            extra.append(path.as_posix() + ("/" if child.is_dir() else ""))
+    return sorted(extra)
+
+
+def inventory_issues(strict: bool = False) -> list[str]:
     manifest = json.loads((ROOT / "PACKAGE_MANIFEST.json").read_text())
     rows = manifest["files"]
     expected = {row["path"] for row in rows}
-    parts = json.loads((ROOT / "weights/unisar_kuaisar_v1/CHECKPOINT.json").read_text())["parts"]
-    optional = {"weights/unisar_kuaisar_v1/" + row["path"] for row in parts}
-    files = {
-        p.relative_to(ROOT).as_posix()
-        for p in ROOT.rglob("*")
-        if p.is_file()
-        and not set(p.relative_to(ROOT).parts)
-        & {".git", "outputs", "__pycache__", ".ruff_cache", ".pytest_cache", "build", "dist"}
-        and not any(part.endswith(".egg-info") for part in p.relative_to(ROOT).parts)
-    }
-    files -= {"CHECKSUMS.sha256", "PACKAGE_MANIFEST.json"} | optional
     checksums = checksum_rows()
     issues = []
-    if len(rows) != len(expected) or expected != files or expected != set(checksums):
-        issues.append("inventory_mismatch")
+    if len(rows) != len(expected):
+        issues.append("duplicate_manifest_paths")
+    for name in sorted(expected.symmetric_difference(checksums)):
+        issues.append("manifest_checksum_disagreement:" + name)
     for row in rows:
-        path = ROOT / row["path"]
-        if (
-            not path.is_file()
-            or row["sha256"] != checksums.get(row["path"])
+        name = row["path"]
+        path = ROOT / name
+        if not path.is_relative_to(ROOT) or ".." in Path(name).parts:
+            issues.append("invalid_manifest_path:" + name)
+        elif not path.is_file():
+            issues.append("missing_file:" + name)
+        elif (
+            path.resolve() != path
+            or row["sha256"] != checksums.get(name)
             or path.stat().st_size != row["bytes"]
             or sha256(path) != row["sha256"]
         ):
-            issues.append("integrity_mismatch:" + row["path"])
+            issues.append("integrity_mismatch:" + name)
+    if issues:
+        return issues
+
+    parts = json.loads((ROOT / "weights/unisar_kuaisar_v1/CHECKPOINT.json").read_text())["parts"]
+    optional = {"weights/unisar_kuaisar_v1/" + row["path"] for row in parts}
+    allowed = expected | optional | {"CHECKSUMS.sha256", "PACKAGE_MANIFEST.json"}
+    for name in extra_paths(allowed):
+        if strict:
+            issues.append("unexpected_path:" + name)
+        else:
+            print(f"Local path outside the release manifest, skipped: {name}", file=sys.stderr)
     if manifest["counts"] != {"files": len(rows), "bytes": sum(row["bytes"] for row in rows)}:
         issues.append("manifest_counts_mismatch")
     release = json.loads((ROOT / "RELEASE_STATUS.json").read_text())
@@ -400,7 +426,7 @@ def checkpoint_issues() -> tuple[list[str], str]:
             or path.stat().st_size != row["bytes"]
             or sha256(path) != row["sha256"]
         ):
-            return ["checkpoint_part_mismatch"], "invalid"
+            return ["checkpoint_part_mismatch:" + row["path"]], "invalid"
         with path.open("rb") as handle:
             for block in iter(lambda: handle.read(1024 * 1024), b""):
                 total += len(block)
@@ -411,10 +437,23 @@ def checkpoint_issues() -> tuple[list[str], str]:
 
 
 def main() -> None:
-    integrity = inventory_issues()
-    profile = current_profile_issues()
-    checkpoint, checkpoint_status = checkpoint_issues()
-    builder = run_public_builder()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--strict", action="store_true",
+        help="Reject extra local paths in a fresh release directory, excluding .git and outputs.",
+    )
+    args = parser.parse_args()
+    try:
+        integrity = inventory_issues(strict=args.strict)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        integrity = [f"Cannot verify release inventory: {error}"]
+    # Do not run scripts or read dependent metadata if the shipped files have changed.
+    profile, checkpoint, builder = [], [], []
+    checkpoint_status = "skipped_due_to_inventory_errors"
+    if not integrity:
+        profile = current_profile_issues()
+        checkpoint, checkpoint_status = checkpoint_issues()
+        builder = run_public_builder()
     groups = {
         "inventory_issues": integrity,
         "current_profile_issues": profile,
@@ -427,7 +466,7 @@ def main() -> None:
         "current_profile_id": "sr_sid_rolemap.topology.value_median.v2",
         "checkpoint_status": checkpoint_status,
         "verification_scope": (
-            "Synthetic interfaces, complete source inventory, bound current aggregate references "
+            "Synthetic interfaces, files listed in the release manifest, bound aggregate references "
             "and optional checkpoint integrity; real model replay is separate."
         ),
     }

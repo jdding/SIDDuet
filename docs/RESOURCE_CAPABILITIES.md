@@ -1,12 +1,13 @@
 # What the release supports
 
-[Table 3 with your own map and Table 4 with KuaiSAR](CATALOG_AND_RANKING.md). Try the six-item example, inspect fixed and retuned losses and reproduce the click ranking comparison.
+Start with the [two-click example](../examples/end_to_end/README.md) or [choose a workflow by input](BRING_YOUR_OWN_DATA.md). For time-stamped exposures, follow [the catalog and ranking guide](CATALOG_AND_RANKING.md).
 
-SIDDuet is software for joining task observations to supplied code maps. The release includes runnable synthetic inputs, aggregate references and the approved Qilin catalog exports. Real observation rows and request losses must be reconstructed locally or supplied by the user.
+SIDDuet is software for joining task observations to supplied code maps. The release includes runnable synthetic inputs, aggregate references and derived Qilin and KuaiSAR catalog exports. Real observation rows and request losses must be reconstructed locally or supplied by the user.
 
 | Inputs available | Executable use | Additional requirements |
 | --- | --- | --- |
-| Release alone | Eight-item end-to-end example; recompute Table 2 summaries from saved draws | Python standard library, or the online example |
+| Release alone | Replay two clicks, inspect eight synthetic items or verify six Table 2 rows from saved draw means | Python standard library, or the online example |
+| Counts, map and candidate code probabilities | [Build shares and score clicks](../examples/end_to_end/README.md#use-your-own-retriever) | Python 3.10+ standard library |
 | Shipped derived SID maps | Inspect three Qilin native maps (`data/native_exports/`) and six Table 2 adapted + two content-only maps (`data/adapted_maps/`) | Standard-library CSV/gzip reading; `sidduet replay-table2` with provider files |
 | Licensed KuaiSAR/Qilin provider files | Reconstruct paired observations and contextual labels | Provider files and the relevant reader dependencies |
 | Historical Qilin request files plus shipped maps/cohort | Reproduce both temporal windows and multiplicity sensitivity | NumPy; local train/tuning/audit request exports |

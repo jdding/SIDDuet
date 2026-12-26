@@ -1,6 +1,6 @@
 # Calibrate paired counts for your own SID maps
 
-Use the same count table to compare one or more ID maps. SIDDuet shuffles paired counts among items with similar or identical combined totals. This gives a reference for the observed search and recommendation split. For a decision about ranking, [test the two sets of shares on later clicks](CATALOG_AND_RANKING.md#score-your-own-beams).
+Use the same count table to compare one or more ID maps. SIDDuet shuffles paired counts among items with similar or identical combined totals. This gives a reference for the observed search and recommendation split. If you have code probabilities for later clicks, [turn historical counts into item shares and compare rankings](../examples/end_to_end/README.md).
 
 ## Run the shipped tiny example
 
@@ -8,28 +8,27 @@ From the checkout, install the CLI with NumPy and run the sample:
 
 ```sh
 python3 -m pip install -e ".[calibration]"
-mkdir -p /tmp/sidduet-calibration-example
+SIDDUET_RESULTS=$(mktemp -d)
 sidduet calibrate \
   --role-counts samples/synthetic_role_label_counts.csv \
   --sid-map demo-view=samples/synthetic_sid_map.csv \
   --draws 19 --seed 20261104 \
-  --out-json /tmp/sidduet-calibration-example/result.json \
-  --out-csv /tmp/sidduet-calibration-example/result.csv
+  --out-json "$SIDDUET_RESULTS/result.json" \
+  --out-csv "$SIDDUET_RESULTS/result.csv"
 ```
 
-This is a fabricated eight-item, two-collision-group example, not a scientific
-result. The output directory must exist and both output files must be fresh;
-choose new filenames to repeat it. With NumPy already installed, you can also run `python3 -I -B scripts/calibrate_task_allocation.py` with these flags.
+The sample contains eight synthetic items and two shared codes. Both output files must be fresh and their parent directory must exist. Running the block again creates a fresh directory. With NumPy already installed, you can also run `python3 -I -B scripts/calibrate_task_allocation.py` with these flags.
 
 ## Inspect individual groups
 
 Using the same two input tables, export the upper tail for human inspection. Choose a fresh local output path. Replace the sample paths with your count table and map, or repeat `--sid-map` for additional maps.
 
 ```sh
+SIDDUET_GROUPS=$(mktemp -d)
 sidduet inspect-groups \
   --role-counts samples/synthetic_role_label_counts.csv \
   --sid-map demo=samples/synthetic_sid_map.csv \
-  --top-groups 2 --out-csv /tmp/sidduet-groups.csv
+  --top-groups 2 --out-csv "$SIDDUET_GROUPS/groups.csv"
 ```
 
 The sample reports `8/8` common items covered and exports both collision groups. With one common item missing, the command reports `7/8 covered, 1 missing` and stops. Each dataset and map has its own ranking. Singletons contribute to coverage. Only groups with at least two common items enter the JSD distribution. A map of singletons produces a header-only CSV.
@@ -51,6 +50,8 @@ python3 -I -B scripts/calibrate_task_allocation.py \
 ```
 
 Counts require a unique header containing `dataset,item_id,role,label,count`.
+For simple exposure totals, use one row for each item and task with `label=all`.
+See [three items in this format](../examples/end_to_end/counts.csv).
 The `role` values are exactly `search` and `rec`. Counts must be finite,
 nonnegative integral values. Labels and repeated rows are summed exactly as
 Python integers, first to each item/role, then checked against the numerical
@@ -65,7 +66,7 @@ items are excluded and counted. Dataset/item keys are exact nonblank strings;
 whitespace, leading zeros, case and dataset identity are not normalized or used
 to infer a bridge. Role labels are aggregated, not compared as distributions.
 
-Each map requires `dataset,item_id,sid` and must cover every common item in every
+Each map (`.csv` or `.csv.gz`) requires `dataset,item_id,sid` and must cover every common item in every
 supplied dataset. Extra rows, including rows for excluded items or unrelated
 datasets, are reported as unused. An item in a different dataset never fills a
 coverage gap. The shared strict SID loader rejects duplicate keys (even when

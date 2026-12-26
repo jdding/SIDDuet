@@ -1,26 +1,26 @@
 {
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.2",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.0",
   "base_release": {
-    "commit": "60f0146cb6927f3a08acc98ccce893a4e7f2a3e5",
-    "release_date": "2026-12-12",
-    "release_tag": "v0.6.1",
-    "version": "0.6.1",
-    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.1",
-    "publication_status": "public_tag"
+    "release_date": "2026-12-13",
+    "release_tag": "v0.6.2",
+    "version": "0.6.2",
+    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.2",
+    "publication_status": "public_tag",
+    "commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a"
   },
-  "baseline_release_commit": "60f0146cb6927f3a08acc98ccce893a4e7f2a3e5",
+  "baseline_release_commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
   "changes": [
-    "Score two item rankings on a fixed beam with the joint-scores command.",
-    "Report target coverage and empty beams by task.",
-    "Document the JSON Lines input, two-request example and Table 4 runtime."
+    "Replay the ranking example and inspect target credit at different cutoffs.",
+    "Convert local counts, a mapping and candidate scores into inputs for joint-scores.",
+    "Check the paper totals, dependency requirements and integrity of local files."
   ],
   "checkpoint": {
     "distribution": "optional_github_release_assets",
     "license": "CC-BY-NC-SA-4.0",
     "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "cli_version": "0.6.2",
+  "cli_version": "0.7.0",
   "cohort_sensitivity": {
     "guide": "analysis/cohort_sensitivity/README.md",
     "original_four_endpoint_family_retained": true,
@@ -28,7 +28,7 @@
     "results": "reports/cohort_sensitivity/RESULTS.json"
   },
   "comparison_guide": "analysis/comparisons/README.md",
-  "comparison_replay": "python3 -I -B analysis/comparisons/verify_results.py",
+  "comparison_replay": "python3 -I -B analysis/comparisons/verify_results.py --summary",
   "content_embedding_sensitivity": {
     "builder": "scripts/build_content_only_maps.py",
     "report": "reports/content_embedding_sensitivity/README.md",
@@ -44,7 +44,7 @@
     "report": "reports/diagnostics_mc1999_20261020/README.md",
     "table_verifier": "scripts/verify_table2.py"
   },
-  "demo_execution": "pinned Pyodide, actual Python source, ranked collision groups and leader shares, live paired-target coverage slices, fixed-strength smoothing rules, and live verify_table2.py, no upload",
+  "demo_execution": "Immediate preview from released fixtures. Optional Python replay via Pyodide on Pages or the local Python server.",
   "excluded": [
     "raw/provider data",
     "user/query/request rows",
@@ -64,16 +64,16 @@
   "local_demo_command": "sidduet demo --port 8765",
   "name": "SIDDuet",
   "previous_display_name": "RoleMap",
-  "publication_status": "public_tag",
+  "publication_status": "public_release",
   "qilin_calibration_example": "scripts/replay_qilin_calibration.py",
   "reconstructed_common_items": 118269,
   "reconstructed_datasets": [
     "kuaisar",
     "qilin"
   ],
-  "release_date": "2026-12-13",
-  "release_tag": "v0.6.2",
-  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.2",
+  "release_date": "2026-12-26",
+  "release_tag": "v0.7.0",
+  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.7.0",
   "repository_url": "https://github.com/jdding/SIDDuet",
   "schema": "sr_sid_rolemap.public_release.v1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
@@ -85,6 +85,7 @@
     "click_ranking": 4
   },
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "version": "0.6.2",
-  "catalog_guide": "docs/CATALOG_AND_RANKING.md"
+  "version": "0.7.0",
+  "catalog_guide": "docs/CATALOG_AND_RANKING.md",
+  "end_to_end": "python3 -I -B examples/end_to_end/run.py"
 }

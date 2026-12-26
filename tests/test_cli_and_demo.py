@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.6.2", ver.stdout)
+        self.assertIn("0.7.0", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,8 +47,15 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.6.2")
+        self.assertEqual(payload["version"], "0.7.0")
 
+        preview = json.loads((ROOT / "demo/preview.json").read_text())
+        self.assertEqual(preview, {k: v for k, v in payload.items() if k not in ("steps", "python")})
+        search = payload["beams"]["search"]
+        self.assertEqual(search["metrics"]["1"]["pool"][0], 0)
+        self.assertEqual(search["metrics"]["2"]["pool"][0], 0.5)
+        self.assertEqual(search["metrics"]["1"]["task"][0], 1)
+        self.assertEqual(payload["beams"]["rec"]["metrics"]["1"]["task"][0], 0)
         self.assertIn("task", payload["table4"][0])
         self.assertIn("view", payload["table3"][0])
         self.assertEqual(payload["comparisons"]["version"], payload["version"])

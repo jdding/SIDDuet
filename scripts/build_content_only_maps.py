@@ -12,13 +12,15 @@ import argparse
 import csv
 import gzip
 import hashlib
+from importlib.util import find_spec
 import io
 import json
-import math
 from pathlib import Path
 import re
+from typing import TYPE_CHECKING
 
-import numpy as np
+if TYPE_CHECKING:
+    import numpy as np
 
 
 HASH_DIM = 4096
@@ -83,6 +85,8 @@ def _iter_kuaisar_tokens(row: dict[str, str]) -> list[str]:
 
 def build_hashed_embeddings(token_lists: list[list[str]], seed: int = SEED) -> np.ndarray:
     """Deterministic hashed TF-IDF -> randomized 64-d SVD -> L2-normalized embeddings."""
+    import numpy as np
+
     n = len(token_lists)
     # Compute document frequencies per hash bucket for IDF weighting.
     df = np.zeros(HASH_DIM, dtype=np.float64)
@@ -147,6 +151,8 @@ def build_hashed_embeddings(token_lists: list[list[str]], seed: int = SEED) -> n
 def residual_kmeans_numpy(x: np.ndarray, levels: int = LEVELS, codebook: int = CODEBOOK_SIZE,
                           iters: int = KMEANS_ITERS) -> np.ndarray:
     """Deterministic multi-level residual k-means matching the paper's RQ-VAE style."""
+    import numpy as np
+
     n, d = x.shape
     residual = x.astype(np.float32, copy=True)
     codes = np.zeros((n, levels), dtype=np.int32)
@@ -245,13 +251,29 @@ def build_kuaisar(kuaisar_root: Path, ref_map_gz: Path, out_gz: Path) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--qilin-root", type=Path)
+    p.add_argument("--qilin-root", type=Path, help="Qilin snapshot with notes/ (NumPy and PyArrow, .[provider]).")
     p.add_argument("--qilin-cohort", type=Path)
     p.add_argument("--out-qilin", type=Path)
-    p.add_argument("--kuaisar-root", type=Path)
+    p.add_argument("--kuaisar-root", type=Path, help="KuaiSAR_final directory (NumPy only, .[calibration]).")
     p.add_argument("--kuaisar-ref-map", type=Path)
     p.add_argument("--out-kuaisar", type=Path)
     args = p.parse_args()
+    qilin = (args.qilin_root, args.qilin_cohort, args.out_qilin)
+    kuaisar = (args.kuaisar_root, args.kuaisar_ref_map, args.out_kuaisar)
+    if not any(qilin + kuaisar):
+        p.error("Specify the Qilin or KuaiSAR inputs and output path.")
+    if any(qilin) and not all(qilin):
+        p.error("Qilin requires --qilin-root, --qilin-cohort and --out-qilin.")
+    if any(kuaisar) and not all(kuaisar):
+        p.error("KuaiSAR requires --kuaisar-root, --kuaisar-ref-map and --out-kuaisar.")
+    modules = ("numpy", "pyarrow") if args.qilin_root else ("numpy",)
+    missing = [name for name in modules if find_spec(name) is None]
+    if missing:
+        extra = "provider" if args.qilin_root else "calibration"
+        p.error(
+            f"Building maps needs {', '.join(missing)}. "
+            f"Run python -m pip install -e '.[{extra}]' in the SIDDuet checkout."
+        )
     summary = []
     if args.qilin_root:
         summary.append(build_qilin(args.qilin_root, args.qilin_cohort, args.out_qilin))

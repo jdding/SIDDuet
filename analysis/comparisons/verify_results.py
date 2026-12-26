@@ -10,7 +10,7 @@ import math
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports/comparisons"
-VERSION = "0.6.2"
+VERSION = "0.7.0"
 
 
 def expected_reach(histogram, n, k):
@@ -181,17 +181,38 @@ def catalog_checks():
 
 def rank_checks():
     study = load(REPORT / "rank_clicks.json")
-    for name, scope in [("macro","all"), ("catalog_macro","catalog")]:
+    # These are overlapping cuts of the same click rows. Only sum across tasks and days.
+    scopes = ("all", "catalog", "shared", "beam", "different_top10", "changed")
+    totals_by_scope = Counter()
+    for role in ("search", "rec"):
+        days = [study["daily"][role + "-" + day] for day in ("29", "30")]
+        combined = study["combined"][role]
+        for day in days:
+            for scope in scopes:
+                count = day[scope]["events"]
+                check(type(count) is int and count >= 0, f"{role} {scope} events")
+            check(day["catalog"]["events"] <= day["all"]["events"], f"{role} catalog")
+            check(day["shared"]["events"] <= day["catalog"]["events"], f"{role} shared codes")
+            for scope in ("beam", "different_top10"):
+                check(day["changed"]["events"] <= day[scope]["events"] <= day["catalog"]["events"],
+                      f"{role} {scope} coverage")
+        for scope in scopes:
+            count = sum(day[scope]["events"] for day in days)
+            check(count == combined[scope]["events"], f"{role} daily {scope} count")
+            totals_by_scope[scope] += count
+        for scope in ("all", "catalog"):
+            for metric in ("hit", "ndcg"):
+                for side in ("pool", "task"):
+                    weighted = math.fsum(day[scope][metric][side] * day[scope]["events"] for day in days)
+                    value = weighted / combined[scope]["events"]
+                    check(math.isclose(value, combined[scope][metric][side], abs_tol=1e-12),
+                          f"{role} {scope} {metric} {side}")
+    for name, scope in (("macro", "all"), ("catalog_macro", "catalog")):
         for metric, vals in study[name].items():
-            for side in ("pool","task"):
-                per_role = []
-                for role in ("search","rec"):
-                    daily = [study["daily"][role+"-"+d][scope] for d in ("29","30")]
-                    n = sum(v["events"] for v in daily)
-                    check(n == study["combined"][role][scope]["events"], role)
-                    per_role.append(math.fsum(v[metric][side]*v["events"] for v in daily)/n)
-                check(math.isclose(vals[side],fmean(per_role),abs_tol=1e-12), metric)
-            check(math.isclose(vals["task"]-vals["pool"],vals["delta"],abs_tol=1e-12),metric)
+            for side in ("pool", "task"):
+                mean = fmean(study["combined"][role][scope][metric][side] for role in ("search", "rec"))
+                check(math.isclose(vals[side], mean, abs_tol=1e-12), metric)
+            check(math.isclose(vals["task"] - vals["pool"], vals["delta"], abs_tol=1e-12), metric)
     totals = Counter()
     for role in ("search", "rec"):
         counts = study["target_changes"][role]
@@ -211,6 +232,7 @@ def rank_checks():
         totals.update(counts)
     result = {k:study[k] for k in ("combined","macro","catalog_macro","target_changes")}
     result["total_changes"] = dict(totals)
+    result["totals"] = dict(totals_by_scope)
     return result
 
 
@@ -219,6 +241,48 @@ def report():
                 grid=weighting(), gensar=forecasts())
 
 
+def summary(result):
+    """Print the paper comparisons with their denominators and units."""
+    ranking = result["ranking"]
+    totals = ranking["totals"]
+    changes = ranking["total_changes"]
+    lines = [
+        f"SIDDuet {result['version']} | Checked published aggregates",
+        "Raw logs and model inference are not required for this check.",
+        "",
+        "KuaiSAR click recovery (Table 4)",
+        f"  {totals['all']:,} click rows, including {totals['catalog']:,} targets in the catalog.",
+        f"  Of the catalog rows, {totals['beam']:,} had the target code among the top 50.",
+        f"  On {totals['different_top10']:,} catalog rows the top ten changed (including order and ties).",
+        f"  Hit@10 or NDCG@10 for the clicked item changed on {totals['changed']:,} rows:",
+        f"    {changes['ndcg_only']:,} NDCG-only changes, {changes['hit_up']:,} hits gained, "
+        f"{changes['hit_down']:,} lost.",
+    ]
+    for role, label in (("search", "Search"), ("rec", "Recommendation")):
+        counts = ranking["target_changes"][role]
+        lines.append(f"  {label}: {counts['hit_up']:,} gained, {counts['hit_down']:,} lost.")
+    hit = ranking["macro"]["hit"]
+    lines.append(f"  Equal-task Hit@10, all clicks: {hit['pool']:.4%} pooled, {hit['task']:.4%} task-specific.")
+    lines.extend(["", "KuaiSAR exposure log loss (Section 4)"])
+    for date, day in result["days"].items():
+        lines.append(f"  {date}: {day['scored']:,} scored events, {day['reduction_percent']:.2f}% lower loss.")
+    lines.extend(["", "Qilin GenSAR shared prefix (Table 3 and group selection)"])
+    for key, label in (("first", "91 min"), ("additional", "4 h")):
+        window = result["gensar"][key]
+        gain = result["eligibility"][key]["gain"][0]["macro"]
+        low, high = window["ci_millinat"]
+        lines.extend([
+            f"  {label}: {window['requests']:,} requests, pooled minus task loss {gain:.6f} nats.",
+            f"    High-JSD reach {window['high']:,} vs. {window['random']:,.2f} expected at random.",
+            f"    Gain over random {window['gain_millinat']:+.3f} [{low:.3f}, {high:.3f}] in 0.001 nats.",
+        ])
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    print(json.dumps(report(), indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summary", action="store_true",
+                        help="Print a short report with click counts and forecast gains instead of JSON.")
+    args = parser.parse_args()
+    result = report()
+    print(summary(result) if args.summary else json.dumps(result, indent=2, allow_nan=False))

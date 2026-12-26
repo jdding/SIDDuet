@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-26
+
+- Replay two clicks in the browser. Switch tasks and cutoffs to see how rank, ties, Hit and NDCG change. Explore a saved preview before loading Python, or run the same interface offline.
+- Join counts, a catalog and code probabilities in [one local example](examples/end_to_end/README.md). Export the joined inputs to the existing scorer. Read CSV and gzipped CSV maps in the catalog comparison.
+- Run `sidduet verify-comparisons --summary` to see which clicks qualify, which lists change and how often the clicked item gains or loses credit.
+- Install the provider readers together. Use `sidduet validate --strict` for a fresh archive. Everyday validation warns about extra local files and still fails on missing or altered release files.
+- Clarify map licenses, guide readers from the paper tables to the inputs and keep the results, derived maps and [v0.6.2 snapshot](https://github.com/jdding/SIDDuet/tree/v0.6.2) intact.
+
 ## 0.6.2 — 2026-12-13
 
 - Run the joint scorer from the CLI with a two-task example. Report the number of empty beams and targets in the beam for each task.
