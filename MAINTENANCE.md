@@ -6,11 +6,13 @@ SIDDuet is maintained publicly at <https://github.com/jdding/SIDDuet>.
 
 Report adapter errors, numerical reproducibility discrepancies, mapping compatibility issues, schema fixes, and documentation bugs via [GitHub Issues](https://github.com/jdding/SIDDuet/issues). Please include the release tag (`sidduet --version`), exact command, Python/NumPy versions, and a minimal synthetic reproducer; never upload private logs or licensed provider rows. Issues are triaged on a best-effort basis by the repository maintainer, prioritizing correctness bugs and breaking dependency updates.
 
-## Versioning and Long-Term Availability
+## Identifying a release
 
-- **Immutable release tags:** Every published release is identified by an annotated Git tag (e.g., `v0.7.1`) with a complete SHA-256 inventory (`PACKAGE_MANIFEST.json` and `CHECKSUMS.sha256`) verified by `sidduet validate`.
-- **Protocol stability:** Corrections to code, adapters, documentation, or packaging receive a new semantic version tag with updated checksums and a `CHANGELOG.md` entry. Changes to measurement definitions increment the protocol version identifier so historical comparisons remain unambiguous.
-- **Preservation of prior baselines:** Historical study reports and the separately licensed UniSAR checkpoint assets (`v0.2.4`) are preserved across releases without rewriting prior tags.
+Run `sidduet --version` for the software version and `sidduet validate` to check the files against `PACKAGE_MANIFEST.json` and `CHECKSUMS.sha256`. For an exact citation, record the Git commit or the SHA-256 of the package manifest.
+
+On 26 December 2026 we updated the v0.6.2 tag in place so the paper’s links include the new examples and installation fixes. The [original commit](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) and [change history](CHANGELOG.md) identify both snapshots. The historical 0.7.0 and 0.7.1 tags remain available. The optional [UniSAR checkpoint](https://github.com/jdding/SIDDuet/releases/tag/v0.2.4) is unchanged.
+
+Protocol changes receive a new protocol identifier. Report a discrepancy with the commit or manifest hash so we can reproduce it with the same files.
 
 ## External Dependencies Boundary
 

@@ -31,4 +31,4 @@ python3 -I -B demo/browser_example.py --preview > demo/preview.json
 The demo test compares the preview to a fresh run. Check the hosted and local interfaces at narrow and wide widths, including a failed Python download followed by a retry.
 
 Generated outputs, provider data and caches stay outside Git. Update the release manifest
-and checksums when source changes. Use a new tag for published corrections; keep old tags fixed.
+and checksums when source changes. For future published corrections, use a new tag and keep the existing tags fixed. See [the v0.6.2 update](CHANGELOG.md) for the original commit and archive checksum.

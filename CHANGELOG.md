@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2 · Paper package updated on 26 December 2026
+
+We moved the v0.6.2 tag to include the usability changes from 0.7.0 and 0.7.1 at the links cited in the paper. The CLI, documentation and live demo now use v0.6.2. The released maps, evaluation protocols and paper results are unchanged.
+
+- Try the [interactive rankings](https://jdding.github.io/SIDDuet/) or run the [three-file example](examples/end_to_end/README.md) locally. The [six-item forecast example](docs/CATALOG_AND_RANKING.md#table-3-with-your-own-data) uses the same six items as before.
+- The provider install now includes pandas. The default validator reports extra local files and `--strict` rejects them. Both modes reject changes to released files.
+- For the exact files from 13 December, use [commit 8ac3e68](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) and its [checksums](https://github.com/jdding/SIDDuet/blob/8ac3e68455e2d0e95b22544dffe88d2b7732c54a/CHECKSUMS.sha256). The original tag ZIP had SHA-256 `0c32f21828c010d5e3c1aa79e08e6030490d9834930204af59ecefe186d55c24`. GitHub can package the same files differently when downloading by commit.
+
+The entries below preserve the earlier releases.
+
 ## 0.7.1 — 2026-12-26
 
 - Use `math.fsum` for the two synthetic reference means in the demo. On Python 3.10, ordinary summation differed from the Python 3.12 preview by at most 5.56 × 10⁻¹⁷. The preview test allows 10⁻¹⁴ absolute error for those two means and checks every other field exactly. All displayed values, released studies and scoring rules are unchanged.
@@ -10,7 +20,7 @@
 - Join counts, a catalog and code probabilities in [one local example](examples/end_to_end/README.md). Export the joined inputs to the existing scorer. Read CSV and gzipped CSV maps in the catalog comparison.
 - Run `sidduet verify-comparisons --summary` to see which clicks qualify, which lists change and how often the clicked item gains or loses credit.
 - Install the provider readers together. Use `sidduet validate --strict` for a fresh archive. Everyday validation warns about extra local files and still fails on missing or altered release files.
-- Clarify map licenses, guide readers from the paper tables to the inputs and keep the results, derived maps and [v0.6.2 snapshot](https://github.com/jdding/SIDDuet/tree/v0.6.2) intact.
+- Clarify map licenses, guide readers from the paper tables to the inputs and keep the results, derived maps and [original v0.6.2 snapshot](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) intact.
 
 ## 0.6.2 — 2026-12-13
 

@@ -1,0 +1,29 @@
+name: Publish SIDDuet paper resources
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.6.2.yml']
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'jdding/SIDDuet' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the paper package only when its tag matches this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/jdding/SIDDuet/commits/v0.6.2 --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.6.2 --repo jdding/SIDDuet --verify-tag --latest \
+            --title "SIDDuet v0.6.2 · Paper resources" --notes-file - <<'NOTES'
+          [Quickstart](https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md) · [Six-item forecast example](https://github.com/jdding/SIDDuet/blob/v0.6.2/docs/CATALOG_AND_RANKING.md#table-3-with-your-own-data) · [Live demo](https://jdding.github.io/SIDDuet/) · [Use your own data](https://github.com/jdding/SIDDuet/blob/v0.6.2/examples/end_to_end/README.md)
+
+          On 26 December 2026 we updated the v0.6.2 tag to include the interactive ranking demo, the three-file walkthrough, dependency fixes and clearer checks. The maps, evaluation protocols and reported results are unchanged.
+
+          The [original 13 December snapshot](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a) and its [file checksums](https://github.com/jdding/SIDDuet/blob/8ac3e68455e2d0e95b22544dffe88d2b7732c54a/CHECKSUMS.sha256) remain available. See the [change history](https://github.com/jdding/SIDDuet/blob/v0.6.2/CHANGELOG.md) for details.
+          NOTES

@@ -1,5 +1,10 @@
 # Quickstart
 
+Use [SIDDuet v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2) for the paper. Choose the example that matches your question.
+
+- **Forecast exposures.** The [six-item example](docs/CATALOG_AND_RANKING.md#table-3-with-your-own-data) compares the same forecast before and after a catalog restriction. It needs NumPy.
+- **Recover a click.** The [two-click example](examples/end_to_end/README.md) splits two code scores among three items. It needs only the Python standard library.
+
 Run commands from the unpacked directory with Python 3.10 or later. Keep provider files and predictions in a separate private directory. [Expected output](EXPECTED_OUTPUTS.md) lists the numbers to check.
 
 ## Try the example and check the paper totals

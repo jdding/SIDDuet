@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.7.1", ver.stdout)
+        self.assertIn("0.6.2", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,7 +47,7 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.7.1")
+        self.assertEqual(payload["version"], "0.6.2")
 
         preview = json.loads((ROOT / "demo/preview.json").read_text())
         fresh = {k: v for k, v in payload.items() if k not in ("steps", "python")}

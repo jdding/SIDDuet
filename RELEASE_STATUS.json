@@ -1,16 +1,19 @@
 {
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.1",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.2",
   "base_release": {
     "release_date": "2026-12-13",
     "release_tag": "v0.6.2",
     "version": "0.6.2",
-    "release_url": "https://github.com/jdding/SIDDuet/tree/v0.6.2",
-    "publication_status": "public_tag",
-    "commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a"
+    "release_url": "https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
+    "publication_status": "original_tag_snapshot",
+    "commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
+    "tag_object": "5afb2efb57e98b873ddd7d9a15e54ea7ae4c1486",
+    "original_tag_archive_sha256": "0c32f21828c010d5e3c1aa79e08e6030490d9834930204af59ecefe186d55c24"
   },
   "baseline_release_commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
   "changes": [
+    "Updated the v0.6.2 paper package on 26 December 2026. The released maps and paper results are unchanged.",
     "Stabilize synthetic demo means across Python versions.",
     "Replay the ranking example and inspect target credit at different cutoffs.",
     "Convert local counts, a mapping and candidate scores into inputs for joint-scores.",
@@ -21,7 +24,7 @@
     "license": "CC-BY-NC-SA-4.0",
     "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "cli_version": "0.7.1",
+  "cli_version": "0.6.2",
   "cohort_sensitivity": {
     "guide": "analysis/cohort_sensitivity/README.md",
     "original_four_endpoint_family_retained": true,
@@ -73,8 +76,8 @@
     "qilin"
   ],
   "release_date": "2026-12-26",
-  "release_tag": "v0.7.1",
-  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.7.1",
+  "release_tag": "v0.6.2",
+  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.6.2",
   "repository_url": "https://github.com/jdding/SIDDuet",
   "schema": "sr_sid_rolemap.public_release.v1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
@@ -86,7 +89,9 @@
     "click_ranking": 4
   },
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "version": "0.7.1",
+  "version": "0.6.2",
   "catalog_guide": "docs/CATALOG_AND_RANKING.md",
-  "end_to_end": "python3 -I -B examples/end_to_end/run.py"
+  "end_to_end": "python3 -I -B examples/end_to_end/run.py",
+  "update_of": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
+  "usability_changes_from": "f4702db203db75aa7fa2cd8c3a111497bdf79826"
 }

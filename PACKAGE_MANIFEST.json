@@ -1,7 +1,7 @@
 {
   "schema": "sr_sid_rolemap.package_manifest.v1",
-  "release_version": "0.7.1",
-  "release_tag": "v0.7.1",
+  "release_version": "0.6.2",
+  "release_tag": "v0.6.2",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
   "files": [
     {
@@ -10,9 +10,9 @@
       "sha256": "b39769bcccb931ab2f21d6f13f2ccb009c831f32a566c1f37fcaa275a913c0dc"
     },
     {
-      "path": ".github/workflows/release-v0.7.1.yml",
-      "bytes": 1763,
-      "sha256": "72296b59c794aaeff54ba6755604d072e57ff2aa06e1558e56a9915f3e7e5c99"
+      "path": ".github/workflows/release-v0.6.2.yml",
+      "bytes": 1725,
+      "sha256": "237d87fd47c3ccc4da2108274b6d92b9edafc5d5cb237a6319e4b3dc1754f8d0"
     },
     {
       "path": ".gitignore",
@@ -26,23 +26,23 @@
     },
     {
       "path": "ARTIFACT_QUICKSTART.md",
-      "bytes": 9640,
-      "sha256": "3301c0a2dde2a45fb75887d4a87aade026c5929717fed44228da9aa9ec741b4d"
+      "bytes": 10123,
+      "sha256": "4cb7fb9257679aa35416488b95320e1ca0d46cd8f18e9b53749dab1a0a703ff0"
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 9518,
-      "sha256": "28a2bf19482de5c7b67457a42984709920fe9ce73b7dc520ec6f8d6081e1a4f5"
+      "bytes": 10770,
+      "sha256": "1667c1095bfab76a0d4e032ee619a28d0cdf235cc6a34677a4e81a2f18083945"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1286,
-      "sha256": "d3ac36e2feb38d6281662738733c5f4fe50324151e8deca86e044a8872bb8223"
+      "sha256": "b43b24d3b924b6a0ca3514c23ccbdf40afd398a58f0ff35c5d7f7b7fb23e1f48"
     },
     {
       "path": "DEVELOPMENT.md",
-      "bytes": 1610,
-      "sha256": "2ca4f241d4297f1539ccfc009875655c25f39f6789e1bdb7198baf764655be94"
+      "bytes": 1714,
+      "sha256": "477a49557efb16c039a29a316744c59198d52b72927011d87e4ddef8e6202b87"
     },
     {
       "path": "EXPECTED_OUTPUTS.md",
@@ -56,18 +56,18 @@
     },
     {
       "path": "MAINTENANCE.md",
-      "bytes": 1819,
-      "sha256": "7bafe60e9e4a4e248834fb68b8b86be6505ebb2d72cb64ae57260e01e0e335e6"
+      "bytes": 1927,
+      "sha256": "554b7b23314f98f2105e5eefaa40ff011b8f4485843e081e982f51a5955ec2ee"
     },
     {
       "path": "README.md",
-      "bytes": 6897,
-      "sha256": "0cdee98b563566106d864cf090bb3d9f296bcee75579f46704b30c843f78bc95"
+      "bytes": 7241,
+      "sha256": "bfa2f232220598570080e42e653f5951389e44be71fca60a6aa117f2042685d0"
     },
     {
       "path": "RELEASE_STATUS.json",
-      "bytes": 3845,
-      "sha256": "beceb0e072df16f99ff1602950d2f0e2fa0910ffeab8300dc3dbded40bd608c3"
+      "bytes": 4306,
+      "sha256": "d5af8da99873f275822dc35bc518eb24e159c9251bae81909fbf9ad7711d514b"
     },
     {
       "path": "analysis/cohort_sensitivity/INPUTS.json",
@@ -157,7 +157,7 @@
     {
       "path": "analysis/comparisons/verify_results.py",
       "bytes": 14522,
-      "sha256": "99ffc2d691996b00246fd5fa6b969ca1fb6459c7a4958eedce2e8eb51288c1b4"
+      "sha256": "d7c86685a38bf1dbc3a9a1819ee88450df198ed8aa7230f4e7b0be087e27d945"
     },
     {
       "path": "analysis/diagnostic_extension_20261019/README.md",
@@ -586,8 +586,8 @@
     },
     {
       "path": "demo/browser.css",
-      "bytes": 9361,
-      "sha256": "bd4253e511a9d92bb8f86ca6a1a91f5c9360023d7dcece8088073280ad5cfdf1"
+      "bytes": 9360,
+      "sha256": "58a4c3f9ea9dd07d95c61cf1bef5aa2607b9189cdce318121ccc4c93824440e0"
     },
     {
       "path": "demo/browser_example.py",
@@ -602,7 +602,7 @@
     {
       "path": "demo/preview.json",
       "bytes": 18752,
-      "sha256": "1bfb3e29de060d30054e5b32937f3f541d30cc65de172d4f0e3b3ebfcf760e99"
+      "sha256": "7cd8792f5b531d7661c4015793461442d3d99e70ec147f218e6d0c98fdb4115b"
     },
     {
       "path": "demo/python-worker.js",
@@ -651,8 +651,8 @@
     },
     {
       "path": "docs/LOCAL_DEMO.md",
-      "bytes": 2426,
-      "sha256": "6c133785f4220d1cc267e4633d80722f5005ea5b308190db60298122871e46dc"
+      "bytes": 2605,
+      "sha256": "f5f2df992c849055d4e79d46a23f46a17a2dd7cd21a2a9adfb6917376f1ee963"
     },
     {
       "path": "docs/METHOD_ADMISSION_PROTOCOL.md",
@@ -771,13 +771,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 16660,
-      "sha256": "039bf2bda6255399133d336f88e23522c66b94c1104c9c2bd11c415135f6c418"
+      "bytes": 16808,
+      "sha256": "edb9a7d2edc34029577b5948e8fd5e31b8ec469168015e0837c5a5eb1dd5bb93"
     },
     {
       "path": "pyproject.toml",
       "bytes": 1766,
-      "sha256": "a23ab800c730931509d7bd5c2a0ac614da20526cf18ac347ceae60d6e18d2d0e"
+      "sha256": "15bb01288c65dc2aa5eba16270019edb4dd09f5901ad5e1ce20978e1ec7a3ad6"
     },
     {
       "path": "reports/PROFILE_EVIDENCE_INDEX.json",
@@ -1377,7 +1377,7 @@
     {
       "path": "sidduet/__init__.py",
       "bytes": 262,
-      "sha256": "db0f9a030f15a9a3df1e37f7c07c5dd3421d5175b8b95be5c1435147b62dcc06"
+      "sha256": "ca8618e7b341d18322e64e37461688f058b9171904062f7af67dfd7083e03246"
     },
     {
       "path": "sidduet/cli.py",
@@ -1397,7 +1397,7 @@
     {
       "path": "tests/test_cli_and_demo.py",
       "bytes": 6947,
-      "sha256": "de9f96008435e351ec0d69c55e07d2e10de65da034ff273bf3fca0f3cb24313d"
+      "sha256": "4795553ce88bccb1bc7442d5ce9a58deb196c350867e9b31b445e8e2c830e9c0"
     },
     {
       "path": "tests/test_end_to_end.py",
@@ -1442,6 +1442,6 @@
   ],
   "counts": {
     "files": 287,
-    "bytes": 13215790
+    "bytes": 13218830
   }
 }

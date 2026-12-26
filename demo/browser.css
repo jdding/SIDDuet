@@ -37,7 +37,7 @@ nav a:hover { text-decoration: underline; }
   border: 4px solid var(--teal); top: 0; mix-blend-mode: multiply;
 }
 .brand span::after { border-color: #e87a51; right: 0; top: 5px; }
-.version { font: 13px var(--mono); color: var(--quiet); }
+.version { font: 13px var(--mono); color: var(--teal); }
 button, select { color: inherit; font: inherit; cursor: pointer; }
 button, fieldset { border: none; padding: 0; margin: 0; background: none; }
 button:disabled { cursor: progress; opacity: .7; }
