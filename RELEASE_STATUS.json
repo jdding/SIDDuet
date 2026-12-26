@@ -1,6 +1,6 @@
 {
   "additional_temporal_validation": "Same-day shared-calendar period, fixed cohort/maps and estimator rule; not cross-dataset replication",
-  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.0",
+  "archive_url": "https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.1",
   "base_release": {
     "release_date": "2026-12-13",
     "release_tag": "v0.6.2",
@@ -11,6 +11,7 @@
   },
   "baseline_release_commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
   "changes": [
+    "Stabilize synthetic demo means across Python versions.",
     "Replay the ranking example and inspect target credit at different cutoffs.",
     "Convert local counts, a mapping and candidate scores into inputs for joint-scores.",
     "Check the paper totals, dependency requirements and integrity of local files."
@@ -20,7 +21,7 @@
     "license": "CC-BY-NC-SA-4.0",
     "manifest": "weights/unisar_kuaisar_v1/CHECKPOINT.json"
   },
-  "cli_version": "0.7.0",
+  "cli_version": "0.7.1",
   "cohort_sensitivity": {
     "guide": "analysis/cohort_sensitivity/README.md",
     "original_four_endpoint_family_retained": true,
@@ -72,8 +73,8 @@
     "qilin"
   ],
   "release_date": "2026-12-26",
-  "release_tag": "v0.7.0",
-  "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.7.0",
+  "release_tag": "v0.7.1",
+  "release_url": "https://github.com/jdding/SIDDuet/tree/v0.7.1",
   "repository_url": "https://github.com/jdding/SIDDuet",
   "schema": "sr_sid_rolemap.public_release.v1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
@@ -85,7 +86,7 @@
     "click_ranking": 4
   },
   "topology_profile_id": "sr_sid_rolemap.topology.value_median.v2",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "catalog_guide": "docs/CATALOG_AND_RANKING.md",
   "end_to_end": "python3 -I -B examples/end_to_end/run.py"
 }

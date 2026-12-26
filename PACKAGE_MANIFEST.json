@@ -1,7 +1,7 @@
 {
   "schema": "sr_sid_rolemap.package_manifest.v1",
-  "release_version": "0.7.0",
-  "release_tag": "v0.7.0",
+  "release_version": "0.7.1",
+  "release_tag": "v0.7.1",
   "scientific_reproduction_status": "original_studies_preserved_with_aggregate_checks_and_provider_replays",
   "files": [
     {
@@ -10,9 +10,9 @@
       "sha256": "b39769bcccb931ab2f21d6f13f2ccb009c831f32a566c1f37fcaa275a913c0dc"
     },
     {
-      "path": ".github/workflows/release-v0.7.0.yml",
-      "bytes": 1561,
-      "sha256": "e0c316680328a7a906df5d06ab62bb815b8d614776f155ea9259a38628be4d71"
+      "path": ".github/workflows/release-v0.7.1.yml",
+      "bytes": 1763,
+      "sha256": "72296b59c794aaeff54ba6755604d072e57ff2aa06e1558e56a9915f3e7e5c99"
     },
     {
       "path": ".gitignore",
@@ -31,13 +31,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 9139,
-      "sha256": "fa1a8ae48ef7888ca6a447be68bce2dae0bb3954ebf8efb340be86e87b5f1e13"
+      "bytes": 9518,
+      "sha256": "28a2bf19482de5c7b67457a42984709920fe9ce73b7dc520ec6f8d6081e1a4f5"
     },
     {
       "path": "CITATION.cff",
       "bytes": 1286,
-      "sha256": "10e7229afdbad96da997064a6fc5752a7591819227d09222c353c123afe971cc"
+      "sha256": "d3ac36e2feb38d6281662738733c5f4fe50324151e8deca86e044a8872bb8223"
     },
     {
       "path": "DEVELOPMENT.md",
@@ -57,17 +57,17 @@
     {
       "path": "MAINTENANCE.md",
       "bytes": 1819,
-      "sha256": "161d9e06b4c93c1b0b3e9124a54132921aa3a6fb8838568c73b3a5a951434577"
+      "sha256": "7bafe60e9e4a4e248834fb68b8b86be6505ebb2d72cb64ae57260e01e0e335e6"
     },
     {
       "path": "README.md",
       "bytes": 6897,
-      "sha256": "e6af6d042652c8043a308a0bb52d81d6a201d78b587a9d5631bc6423e0ab38f1"
+      "sha256": "0cdee98b563566106d864cf090bb3d9f296bcee75579f46704b30c843f78bc95"
     },
     {
       "path": "RELEASE_STATUS.json",
-      "bytes": 3791,
-      "sha256": "86542bb51291143d005ef45588f86202b0eb8ee6fa305ddc46de427cac808dd6"
+      "bytes": 3845,
+      "sha256": "beceb0e072df16f99ff1602950d2f0e2fa0910ffeab8300dc3dbded40bd608c3"
     },
     {
       "path": "analysis/cohort_sensitivity/INPUTS.json",
@@ -157,7 +157,7 @@
     {
       "path": "analysis/comparisons/verify_results.py",
       "bytes": 14522,
-      "sha256": "4b2009343e14457347b1ae54f4d508ddbe56b1b884337966f2caa02eaac28a41"
+      "sha256": "99ffc2d691996b00246fd5fa6b969ca1fb6459c7a4958eedce2e8eb51288c1b4"
     },
     {
       "path": "analysis/diagnostic_extension_20261019/README.md",
@@ -591,8 +591,8 @@
     },
     {
       "path": "demo/browser_example.py",
-      "bytes": 20042,
-      "sha256": "4ede74782e03513d3b532968da85a67e8f5a2e52549901ad36b2a1a9d2ca2f4f"
+      "bytes": 20048,
+      "sha256": "b9e22061fead1fc3fc2825e66466d0ac7787f2ef21f900c3981d05659b41ece7"
     },
     {
       "path": "demo/index.html",
@@ -602,7 +602,7 @@
     {
       "path": "demo/preview.json",
       "bytes": 18752,
-      "sha256": "761541b74b03e4e29d36813667df4311e726063c3faf67bcf22aca91d3e480c7"
+      "sha256": "1bfb3e29de060d30054e5b32937f3f541d30cc65de172d4f0e3b3ebfcf760e99"
     },
     {
       "path": "demo/python-worker.js",
@@ -772,12 +772,12 @@
     {
       "path": "index.html",
       "bytes": 16660,
-      "sha256": "f3c3c7a0e7ee8bf021797ad78b8de11c31b29999eb7589214ecc3898db8a4620"
+      "sha256": "039bf2bda6255399133d336f88e23522c66b94c1104c9c2bd11c415135f6c418"
     },
     {
       "path": "pyproject.toml",
       "bytes": 1766,
-      "sha256": "32230559da4bf93ffcee1efba321fdfd701fda1b2c17c6a10377cfcbb7535d3a"
+      "sha256": "a23ab800c730931509d7bd5c2a0ac614da20526cf18ac347ceae60d6e18d2d0e"
     },
     {
       "path": "reports/PROFILE_EVIDENCE_INDEX.json",
@@ -1377,7 +1377,7 @@
     {
       "path": "sidduet/__init__.py",
       "bytes": 262,
-      "sha256": "39911f471be43e2d9a96a10b9c0db538350f9f41c7e7060630cc5f988944ba37"
+      "sha256": "db0f9a030f15a9a3df1e37f7c07c5dd3421d5175b8b95be5c1435147b62dcc06"
     },
     {
       "path": "sidduet/cli.py",
@@ -1396,8 +1396,8 @@
     },
     {
       "path": "tests/test_cli_and_demo.py",
-      "bytes": 6577,
-      "sha256": "40efa67ac75b19beadc3ea521c5d63a9a4991cd3340b40d5a58c090af3ca6425"
+      "bytes": 6947,
+      "sha256": "de9f96008435e351ec0d69c55e07d2e10de65da034ff273bf3fca0f3cb24313d"
     },
     {
       "path": "tests/test_end_to_end.py",
@@ -1442,6 +1442,6 @@
   ],
   "counts": {
     "files": 287,
-    "bytes": 13214779
+    "bytes": 13215790
   }
 }

@@ -153,7 +153,7 @@ def _compute_workflow1(counts_path: Path, sid_map_path: Path, draws: int = 199, 
             draw_disjoint.append(disjoint_hits / len(group_indices))
         return {
             "draws": draws,
-            "mean_jsd": sum(draw_jsds) / len(draw_jsds),
+            "mean_jsd": math.fsum(draw_jsds) / len(draw_jsds),
             "mean_disjoint_rate": sum(draw_disjoint) / len(draw_disjoint),
             "strata": len(strata),
         }

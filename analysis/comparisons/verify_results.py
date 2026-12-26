@@ -10,7 +10,7 @@ import math
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports/comparisons"
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 
 
 def expected_reach(histogram, n, k):

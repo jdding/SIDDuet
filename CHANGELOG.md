@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-12-26
+
+- Use `math.fsum` for the two synthetic reference means in the demo. On Python 3.10, ordinary summation differed from the Python 3.12 preview by at most 5.56 × 10⁻¹⁷. The preview test allows 10⁻¹⁴ absolute error for those two means and checks every other field exactly. All displayed values, released studies and scoring rules are unchanged.
+
 ## 0.7.0 — 2026-12-26
 
 - Replay two clicks in the browser. Switch tasks and cutoffs to see how rank, ties, Hit and NDCG change. Explore a saved preview before loading Python, or run the same interface offline.

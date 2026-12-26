@@ -21,7 +21,7 @@ class CLIAndDemoTests(unittest.TestCase):
             capture_output=True,
             check=True,
         )
-        self.assertIn("0.7.0", ver.stdout)
+        self.assertIn("0.7.1", ver.stdout)
 
         t2 = subprocess.run(
             [sys.executable, "-m", "sidduet.cli", "verify-table2"],
@@ -47,10 +47,16 @@ class CLIAndDemoTests(unittest.TestCase):
         )
         payload = json.loads(proc.stdout)
         self.assertEqual(payload["status"], "pass")
-        self.assertEqual(payload["version"], "0.7.0")
+        self.assertEqual(payload["version"], "0.7.1")
 
         preview = json.loads((ROOT / "demo/preview.json").read_text())
-        self.assertEqual(preview, {k: v for k, v in payload.items() if k not in ("steps", "python")})
+        fresh = {k: v for k, v in payload.items() if k not in ("steps", "python")}
+        # Only the two synthetic shuffle means can vary with platform math libraries.
+        for key in ("band_reference", "exact_reference"):
+            saved_mean = preview["workflow1"][key].pop("mean_jsd")
+            fresh_mean = fresh["workflow1"][key].pop("mean_jsd")
+            self.assertAlmostEqual(saved_mean, fresh_mean, delta=1e-14)
+        self.assertEqual(preview, fresh)
         search = payload["beams"]["search"]
         self.assertEqual(search["metrics"]["1"]["pool"][0], 0)
         self.assertEqual(search["metrics"]["2"]["pool"][0], 0.5)

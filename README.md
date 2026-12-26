@@ -2,7 +2,7 @@
 
 **When several items share a semantic ID, should search and recommendation split its score differently?**
 
-[Try the live demo](https://jdding.github.io/SIDDuet/#rankings) · [Download v0.7.0](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.0) · [Use your data](docs/BRING_YOUR_OWN_DATA.md) · [Reproduce the paper](#reproduce-the-paper) · [Paper snapshot v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2)
+[Try the live demo](https://jdding.github.io/SIDDuet/#rankings) · [Download v0.7.1](https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.7.1) · [Use your data](docs/BRING_YOUR_OWN_DATA.md) · [Reproduce the paper](#reproduce-the-paper) · [Paper snapshot v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2)
 
 SIDDuet takes an item-to-code map and observations from both tasks. You can see [which items lead each code](https://jdding.github.io/SIDDuet/#codes), [test forecasts on later exposures](https://jdding.github.io/SIDDuet/#forecasts) and [replay clicks with the same candidate codes](https://jdding.github.io/SIDDuet/#rankings). Each comparison keeps the map fixed.
 
@@ -71,4 +71,4 @@ The [UniSAR example](analysis/model_reuse/REPLAY.md) measures target coverage on
 - **Coverage.** The paired catalogs contain 97,729 KuaiSAR and 20,540 Qilin items. See [methods and mapping names](docs/METHOD_COVERAGE.md), [provider preprocessing](docs/PREPROCESSING_PROTOCOL.md) and [CPU costs](ARTIFACT_QUICKSTART.md#measured-cpu-runtime-and-memory).
 - **Related tools.** [SIDInspector](docs/RELATION_TO_SIDINSPECTOR.md) examines a mapping’s utilization, aliasing and alignment. SIDDuet adds observations from two tasks and checks what changes on later requests.
 - **Rights and privacy.** Code is MIT. Documentation and aggregate summaries are CC BY 4.0. Qilin exports are Apache-2.0. KuaiSAR maps and the optional UniSAR checkpoint are CC BY-NC-SA 4.0. Raw logs, queries and user histories stay with the providers. See [LICENSE](LICENSE) and [data terms](docs/ETHICS_AND_LICENSE.md).
-- **Versions.** [v0.7.0](CHANGELOG.md) keeps the study results and maps from [v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2). Older files use the name RoleMap and retain their original schema identifiers. [Cite the software](CITATION.cff) · [Report an issue](MAINTENANCE.md).
+- **Versions.** [v0.7.1](CHANGELOG.md) keeps the study results and maps from [v0.6.2](https://github.com/jdding/SIDDuet/tree/v0.6.2). Older files use the name RoleMap and retain their original schema identifiers. [Cite the software](CITATION.cff) · [Report an issue](MAINTENANCE.md).
