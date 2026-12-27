@@ -16,14 +16,35 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FirstRunTests(unittest.TestCase):
-    def test_provider_help_without_extras(self):
-        for command in ("replay-qilin", "replay-table2", "build-content-maps"):
+    def test_subcommand_help_without_extras(self):
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            from sidduet.cli import COMMANDS
+
+        for command in COMMANDS:
+            for flag in ("-h", "--help"):
+                with self.subTest(command=command, flag=flag):
+                    result = subprocess.run(
+                        [sys.executable, "-B", "-S", "-m", "sidduet.cli", command, flag],
+                        cwd=ROOT, text=True, capture_output=True, check=True, timeout=20,
+                    )
+                    self.assertIn("--help", result.stdout)
+                    if command == "verify-table2":
+                        self.assertNotIn("dataset,mapping,groups", result.stdout)
+                        self.assertNotIn("Verified 12 means", result.stderr)
+                    elif command in ("calibrate", "inspect-groups"):
+                        self.assertIn("--role-counts", result.stdout)
+                    elif command == "compare-catalogs":
+                        self.assertIn("--depth", result.stdout)
+
+    def test_calibration_extras_still_required_for_execution(self):
+        for command in ("calibrate", "inspect-groups", "compare-catalogs"):
             with self.subTest(command=command):
                 result = subprocess.run(
-                    [sys.executable, "-B", "-S", "-m", "sidduet.cli", command, "--help"],
-                    cwd=ROOT, text=True, capture_output=True, check=True,
+                    [sys.executable, "-B", "-S", "-m", "sidduet.cli", command],
+                    cwd=ROOT, text=True, capture_output=True,
                 )
-                self.assertIn("--help", result.stdout)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(".[calibration]", result.stderr)
 
     def test_replay_dependencies_follow_input(self):
         main = runpy.run_path(str(ROOT / "scripts/replay_table2.py"))["main"]

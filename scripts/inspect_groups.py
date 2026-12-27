@@ -84,6 +84,7 @@ def main():
     parser.add_argument("--out-csv", type=Path, required=True,
                         help="fresh local CSV path for group and leader identifiers")
     args = parser.parse_args()
+    calibration.require_numpy(parser)
     if args.top_groups < 1:
         parser.error("--top-groups must be positive")
     try:

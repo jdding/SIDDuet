@@ -13,6 +13,7 @@
   },
   "baseline_release_commit": "8ac3e68455e2d0e95b22544dffe88d2b7732c54a",
   "changes": [
+    "27 December 2026: retry temporary demo downloads, clarify the primary view, accept single-catalog two-column maps and enable CLI help without optional packages.",
     "Updated the v0.6.2 paper package on 26 December 2026. The released maps and paper results are unchanged.",
     "Stabilize synthetic demo means across Python versions.",
     "Replay the ranking example and inspect target credit at different cutoffs.",
@@ -76,6 +77,8 @@
     "qilin"
   ],
   "release_date": "2026-12-26",
+  "maintenance_date": "2026-12-27",
+  "previous_snapshot": "1c5ceb7b5fe0395e78f8d23606107072db584b8a",
   "release_tag": "v0.6.2",
   "release_url": "https://github.com/jdding/SIDDuet/releases/tag/v0.6.2",
   "repository_url": "https://github.com/jdding/SIDDuet",

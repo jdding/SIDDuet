@@ -274,6 +274,8 @@ function render(result) {
   const label = document.querySelector(".version").textContent;
   if ("v" + result.version !== label) throw new Error("Page version changed. Refresh this tab.");
   lastResult = result;
+  if (document.activeElement === retryPreview) tabs.find(t => t.getAttribute("aria-selected") === "true")?.focus();
+  previewNotice.hidden = true;
   renderBeam();
   const selected = groupSelect.value;
   renderComparisons(result.comparisons, addRow);
@@ -441,14 +443,49 @@ function complete(result) {
   }
 }
 
+// The timer measures inactivity, not the total time spent downloading and checking.
+function progress(message) {
+  clearTimeout(timer);
+  runStatus.textContent = message;
+  timer = setTimeout(() => failure("No progress for 90 seconds. Retry or use the offline demo."), 90000);
+}
+
+function runBrowser(retryPython) {
+  const active = worker ??= new Worker("demo/python-worker.js", {type: "module"});
+  active.onmessage = event => {
+    if (active !== worker) return;
+    const response = event.data;
+    if (response.type === "progress") progress(response.message);
+    if (response.type === "result") complete(response.result);
+    if (response.type !== "error") return;
+    if (response.retryPython && retryPython) {
+      // A failed module import is cached in the worker. Use a fresh one.
+      active.terminate();
+      worker = undefined;
+      progress("Retrying the Python download…");
+      setTimeout(() => {
+        if (runButton.disabled && !worker) {
+          try { runBrowser(false); } catch (error) { failure(error.message); }
+        }
+      }, 1000);
+    } else {
+      failure(response.message);
+    }
+  };
+  active.onerror = () => {
+    if (active === worker) failure("The browser worker stopped. Retry or use the offline demo.");
+  };
+  active.postMessage({type: "run"});
+}
+
 async function run() {
   runButton.disabled = true;
   runButton.textContent = "Running…";
   runStatus.className = "";
   fallback.hidden = true;
-  runStatus.textContent = local ? "Running local checks…" : "Starting the Python worker…";
   try {
     if (local) {
+      runStatus.textContent = "Running local checks…";
       const response = await fetch("/api/run", {
         method: "POST", headers: {"Content-Type": "application/json"}, body: "{}",
       });
@@ -456,34 +493,56 @@ async function run() {
       if (!response.ok) throw new Error(data.error);
       return complete(data);
     }
-    timer = setTimeout(() => failure("The Python download timed out. Try again or run locally."), 90000);
-    worker ??= new Worker("demo/python-worker.js", {type: "module"});
-    worker.onmessage = event => {
-      const response = event.data;
-      if (response.type === "progress") runStatus.textContent = response.message;
-      if (response.type === "result") complete(response.result);
-      if (response.type === "error") failure(response.message);
-    };
-    worker.onerror = () => failure("Check your connection to jsDelivr, then retry.");
-    worker.postMessage({type: "run"});
+    progress("Starting the Python worker…");
+    runBrowser(true);
   } catch (error) {
     failure(error.message);
   }
 }
 
+const previewNotice = document.getElementById("preview-notice");
+const previewStatus = document.getElementById("preview-status");
+const retryPreview = document.getElementById("retry-preview");
+
+async function loadPreview() {
+  retryPreview.hidden = true;
+  previewStatus.textContent = "Loading the examples…";
+  const slow = setTimeout(() => { if (!lastResult) previewNotice.hidden = false; }, 1500);
+  try {
+    for (let attempt = 0; attempt < 2 && !lastResult; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), attempt === 0 ? 10000 : 25000);
+      try {
+        const response = await fetch("demo/preview.json", {cache: "no-cache", signal: controller.signal});
+        if (response.ok) {
+          const data = await response.json();
+          if (!lastResult) render(data);
+          return;
+        }
+        if (response.status < 500 && ![408, 429].includes(response.status)) break;
+      } catch (error) {
+        if (!(error instanceof TypeError || error.name === "AbortError")) break;
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (attempt === 0 && !lastResult) {
+        previewStatus.textContent = "Retrying the preview…";
+        previewNotice.hidden = false;
+        await new Promise(resolve => setTimeout(resolve, 600));
+      }
+    }
+    if (!lastResult) {
+      previewStatus.textContent = "The examples could not load. Retry the preview or run the checks below.";
+      previewNotice.hidden = false;
+      retryPreview.hidden = false;
+      document.getElementById("outcome").textContent = "Waiting for example data";
+    }
+  } finally {
+    clearTimeout(slow);
+  }
+}
+
 runButton.addEventListener("click", run);
+retryPreview.addEventListener("click", loadPreview);
 if (local) runStatus.textContent = "Uses your local Python installation.";
-fetch("demo/preview.json", {cache: "no-cache"})
-  .then(response => {
-    if (!response.ok) throw new Error("Preview unavailable");
-    return response.json();
-  })
-  .then(data => {
-    if (!lastResult) render(data);
-  })
-  .catch(() => {
-    if (lastResult) return;
-    const message = "Preview unavailable. Run Python checks below to rebuild the examples.";
-    document.getElementById("outcome").textContent = message;
-    if (!runButton.disabled) failure(message);
-  });
+loadPreview();

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recompute SIDDuet Table 2 from the frozen public aggregate inputs."""
 
+import argparse
 import csv
 import json
 import math
@@ -85,6 +86,7 @@ def verify():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     try:
         verify()
     except (KeyError, OSError, TypeError, ValueError) as exc:

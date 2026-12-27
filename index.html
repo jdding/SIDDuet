@@ -27,6 +27,11 @@
       <button role="tab" id="tab-forecasts" aria-controls="forecasts" data-tab="forecasts">Compare forecasts</button>
       <button role="tab" id="tab-rankings" aria-controls="rankings" data-tab="rankings">Replay rankings</button>
     </div>
+    <div id="preview-notice" hidden>
+      <span id="preview-status" role="status"></span>
+      <button type="button" id="retry-preview" hidden>Retry preview</button>
+      <a href="#checks">Run Python checks</a>
+    </div>
     <noscript>Enable JavaScript for the demo, or follow the <a href="https://github.com/jdding/SIDDuet/blob/v0.6.2/ARTIFACT_QUICKSTART.md">Python quickstart</a>.</noscript>
     <section role="tabpanel" aria-labelledby="tab-rankings" id="rankings" data-panel="rankings">
       <h1>Can we recover the clicked item?</h1>
@@ -236,7 +241,7 @@
         <h2>Which Qilin prefixes benefited?</h2>
 <div class="scroll" tabindex="0">
 <table>
-          <caption>Table 3 · Pooled minus task-conditioned loss in 10⁻³ nats. Intervals use 40,000 user draws and 95% family coverage across ten comparisons.</caption>
+          <caption>Table 3 · Pooled minus task-conditioned loss in 10⁻³ nats. The primary view was chosen in advance. Its first interval includes zero. Intervals use 40,000 user draws and 95% family coverage across ten comparisons.</caption>
           <thead>
             <tr>
               <th scope="col">Code view</th>
@@ -295,8 +300,9 @@
         <span id="status" role="status" aria-live="polite">The first run downloads Python from jsDelivr.</span>
       </div>
       <div id="fallback" hidden>
-        <p>Use Python 3.10+ in the <a href="https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.2">unpacked release</a> to verify locally.</p>
-        <code>python3 -I -B analysis/comparisons/verify_results.py --summary</code>
+        <p>For the full offline demo, use Python 3.10+ in the <a href="https://codeload.github.com/jdding/SIDDuet/zip/refs/tags/v0.6.2">unpacked release</a>. Run this command and open <code>http://127.0.0.1:8765/</code>.</p>
+        <code>python3 -I -B scripts/serve_demo.py --port 8765</code>
+        <p>To check only the published totals, run <code>python3 -I -B analysis/comparisons/verify_results.py --summary</code>.</p>
       </div>
       <details id="steps-details" hidden><summary>Execution details</summary>
         <p id="runtime"></p><ul id="steps"></ul>

@@ -18,6 +18,8 @@ python3 -I -B examples/end_to_end/run.py
 
 Search gains one hit and recommendation loses one. To replace the inputs, see the [three input files and smoothing rule](../examples/end_to_end/README.md#use-your-own-retriever).
 
+For this ranking example, put `map.csv`, `counts.csv` and `clicks.jsonl` for one catalog in the same directory. You can use a two-column `item_id,sid` map when every count row has the same nonblank `dataset`. The scorer uses each code exactly as supplied. For prefix ranking, use that prefix in the map and supply its log probability in the beam. The calibration and admission commands below require the explicit `dataset` column in the map.
+
 ## Working with counts
 
 If your table already has `dataset,item_id,role,label,count`, you can run [`sidduet inspect-groups`](COUNT_REFERENCE_CALIBRATION.md#inspect-individual-groups) directly with a SID map. It reports coverage and exports high-JSD groups with both leaders’ counts and shares.

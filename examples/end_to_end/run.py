@@ -16,7 +16,35 @@ scorer = runpy.run_path(str(ROOT / "analysis/comparisons/joint_scores.py"))
 TASKS = ("search", "rec")
 
 
-def historical_counts(path, mapping):
+def read_map(path):
+    """Accept the native two-column export only for this single-catalog example."""
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.reader(handle, strict=True)
+        header = next(reader, [])
+        if sorted(header) == ["item_id", "sid"]:
+            item_col, sid_col = header.index("item_id"), header.index("sid")
+            items = {}
+            for row in reader:
+                if len(row) != 2:
+                    raise ValueError(f"map.csv row {reader.line_num}: check column count")
+                item = row[item_col]
+                if not item.strip():
+                    raise ValueError(f"map.csv row {reader.line_num}: blank item_id")
+                if item in items:
+                    raise ValueError(f"duplicate SID map item: {item}")
+                items[item] = maps["canonical_sid"](row[sid_col])
+            if not items:
+                raise ValueError("map.csv needs at least one item")
+            return None, items
+
+    mapping = maps["load_sid_map"](path)
+    datasets = {dataset for dataset, _ in mapping}
+    if len(datasets) != 1:
+        raise ValueError("Use one dataset in map.csv")
+    return datasets.pop(), {item: sid for (_, item), sid in mapping.items()}
+
+
+def historical_counts(path, dataset, mapping):
     counts = {task: Counter() for task in TASKS}
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.reader(handle, strict=True)
@@ -28,7 +56,13 @@ def historical_counts(path, mapping):
             if len(fields) != len(header):
                 raise ValueError(f"counts.csv row {reader.line_num}: check column count")
             row = dict(zip(header, fields))
-            if (row["dataset"], row["item_id"]) not in mapping:
+            if not row["dataset"].strip():
+                raise ValueError(f"counts.csv row {reader.line_num}: blank dataset")
+            if dataset is None:
+                dataset = row["dataset"]
+            if row["dataset"] != dataset:
+                raise ValueError(f"counts.csv row {reader.line_num}: use one dataset matching map.csv")
+            if row["item_id"] not in mapping:
                 raise ValueError(f"counts.csv row {reader.line_num}: item missing from map.csv")
             if row["role"] not in TASKS or not row["count"].isdecimal():
                 raise ValueError(
@@ -41,12 +75,10 @@ def historical_counts(path, mapping):
 
 
 def member_shares(folder):
-    mapping = maps["load_sid_map"](folder / "map.csv")
-    if len({dataset for dataset, _ in mapping}) != 1:
-        raise ValueError("Use one dataset in map.csv")
-    counts = historical_counts(folder / "counts.csv", mapping)
+    dataset, mapping = read_map(folder / "map.csv")
+    counts = historical_counts(folder / "counts.csv", dataset, mapping)
     groups = defaultdict(list)
-    for (_, item), sid in mapping.items():
+    for item, sid in mapping.items():
         groups[sid].append(item)
 
     # One pseudo-observation per code, uniform for pooling and pooled for each task.

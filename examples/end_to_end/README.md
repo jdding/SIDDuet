@@ -37,9 +37,13 @@ Place the following UTF-8 files in one private directory. Use one catalog and on
 
 | File | Fields | Meaning |
 | --- | --- | --- |
-| [map.csv](map.csv) | `dataset,item_id,sid` | Include every eligible item once, including unseen members. A SID may be a string such as `X` or a JSON token list. |
+| [map.csv](map.csv) | `dataset,item_id,sid` or `item_id,sid` | Include every eligible item once, including unseen members. A SID may be a string such as `X` or a JSON token list. |
 | [counts.csv](counts.csv) | `dataset,item_id,role,count` | Supply nonnegative integer exposure counts for `search` and `rec`. An optional `label` column is allowed. Repeated counts add up and missing counts are zero. |
 | [clicks.jsonl](clicks.jsonl) | `task,target,codes` | One JSON object per clicked row. Each candidate code contains its `id` and finite natural log probability `logp`. |
+
+Use a single nonblank `dataset` value throughout `counts.csv`. If the map includes `dataset`, it must match. For a two-column map, the script takes the dataset name from the counts. Check that both files use the same item namespace. Keep separate catalogs in separate directories.
+
+The scorer matches the entire `sid` field. For example, the [six-item map](../../analysis/comparisons/example_catalog.py) assigns `[0,0]` and `[0,1]` to different items. Those codes remain distinct here. To score their shared prefix, put `[0]` in both map rows and supply the retriever’s log probability for `[0]` once in the beam. Apply the same depth to all codes, including when using a [native Qilin map](../../data/native_exports/README.md).
 
 Use strings for item IDs and clicked targets, preserving leading zeros. For token-list SIDs, pass a JSON array as the candidate code ID. Keep the original unpenalized log probabilities and every candidate. See [exporting neural beams](../../docs/CATALOG_AND_RANKING.md#using-a-neural-retriever).
 

@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         forwarded = forwarded[1:]
     # The map builder and Table 2 determine dependencies after parsing the input type.
     extra, modules = COMMAND_EXTRAS.get(parsed.command, ("", ()))
-    if parsed.command == "replay-qilin" and any(arg in ("-h", "--help") for arg in forwarded):
+    if any(arg in ("-h", "--help") for arg in forwarded):
         modules = ()
     missing = [module for module in modules if find_spec(module) is None]
     if missing:
@@ -123,7 +123,9 @@ def main(argv: list[str] | None = None) -> int:
             f"{parsed.command} needs {', '.join(missing)}. From the SIDDuet checkout, "
             f"run: python -m pip install -e '.[{extra}]'"
         )
-    proc = subprocess.run([sys.executable, "-B", str(script), *forwarded], check=False)
+    # Keep a caller's standard-library-only environment in the child process.
+    flags = ["-B", "-S"] if sys.flags.no_site else ["-B"]
+    proc = subprocess.run([sys.executable, *flags, str(script), *forwarded], check=False)
     return proc.returncode
 
 

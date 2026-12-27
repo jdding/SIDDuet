@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 · Maintenance on 27 December 2026
+
+- The demo retries interrupted downloads, keeps a working preview available, and stops on a checksum mismatch. The Qilin table labels the primary view explicitly.
+- The ranking example accepts either a two-column map or a map with an explicit dataset. Subcommand help works without the optional numerical packages.
+- The maps, ranking rules and published results are unchanged. For the preceding snapshot, see [commit 1c5ceb7](https://github.com/jdding/SIDDuet/tree/1c5ceb7b5fe0395e78f8d23606107072db584b8a) and its [file checksums](https://github.com/jdding/SIDDuet/blob/1c5ceb7b5fe0395e78f8d23606107072db584b8a/CHECKSUMS.sha256). Its tag ZIP had SHA-256 `f4ce09abe4294b5e1f26c1dc72f59d69abc1a997b0768383c26e64ccf5490211`.
+
 ## 0.6.2 · Paper package updated on 26 December 2026
 
 We moved the v0.6.2 tag to include the usability changes from 0.7.0 and 0.7.1 at the links cited in the paper. The CLI, documentation and live demo now use v0.6.2. The released maps, evaluation protocols and paper results are unchanged.

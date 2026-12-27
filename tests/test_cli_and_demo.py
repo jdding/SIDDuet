@@ -107,6 +107,12 @@ class CLIAndDemoTests(unittest.TestCase):
             pooling["pooled"]["macro_loss"] - pooling["task_conditioned"]["macro_loss"],
         )
         self.assertEqual(len(payload["table3"]), 6)
+        primary = [row for row in payload["table3"] if row.get("primary")]
+        self.assertEqual(len(primary), 1)
+        self.assertIn("primary", primary[0]["view"])
+        self.assertNotIn("*", primary[0]["view"])
+        self.assertLess(primary[0]["first_ci_mnats"][0], 0)
+        self.assertGreater(primary[0]["first_ci_mnats"][1], 0)
         self.assertEqual(len(payload["cohort_sensitivity"]), 2)
 
     def test_worker_file_list_matches_repo(self) -> None:

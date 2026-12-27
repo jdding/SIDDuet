@@ -13,8 +13,6 @@ from pathlib import Path
 import platform
 import sys
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 POP_PATH = ROOT / "analysis/diagnostic_extension_20261019/code/population_analysis.py"
 MAP_PATH = ROOT / "scripts/sid_map_io.py"
@@ -33,7 +31,13 @@ def load_path(name, path):
     return module
 
 
-POP = load_path("sidduet_frozen_population_kernels", POP_PATH)
+# Both calibration and group inspection expose their arguments without NumPy.
+if importlib.util.find_spec("numpy") is not None:
+    import numpy as np
+
+    POP = load_path("sidduet_frozen_population_kernels", POP_PATH)
+else:
+    np = POP = None
 SID_IO = load_path("sidduet_strict_sid_map_io", MAP_PATH)
 
 
@@ -333,6 +337,11 @@ def add_input_arguments(parser):
     parser.add_argument("--sid-map", action="append", required=True, help="repeatable name=map.csv")
 
 
+def require_numpy(parser):
+    if np is None:
+        parser.error("This command needs NumPy. Run: python -m pip install -e '.[calibration]'")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_input_arguments(parser)
@@ -341,6 +350,7 @@ def main():
     parser.add_argument("--out-json", type=Path, required=True)
     parser.add_argument("--out-csv", type=Path, required=True)
     args = parser.parse_args()
+    require_numpy(parser)
     try:
         result = calculate(args)
         write_outputs(args, result)

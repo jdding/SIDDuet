@@ -32,12 +32,48 @@ const FILES = [
 ];
 
 let runtime;
+const progress = message => postMessage({type: "progress", message});
+
+// Only transient transport failures get another attempt. Parsing and digest
+// checks stay outside the retry loop, including when the response is cached.
+async function download(base, path) {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000 + 6000 * attempt);
+    try {
+      const response = await fetch(new URL(path, base), {signal: controller.signal, cache: "no-cache"});
+      if (response.ok) return await response.arrayBuffer();
+      if (response.status < 500 && ![408, 429].includes(response.status)) {
+        throw new Error("Cannot load " + path + " (HTTP " + response.status + ").");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError" && !(error instanceof TypeError)) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (attempt === 2) throw new Error("Could not download " + path + " after three attempts.");
+    progress("Retrying " + path + " (attempt " + (attempt + 2) + " of 3)…");
+    await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 600 : 1800));
+  }
+}
+
+class PythonNetworkError extends Error {}
+
+async function loadPython() {
+  try {
+    const {loadPyodide} = await import(PYODIDE_BASE + "pyodide.mjs");
+    return await loadPyodide({indexURL: PYODIDE_BASE});
+  } catch (error) {
+    if (/fetch|network|load failed|dynamically imported|module script/i.test(error.message)) {
+      throw new PythonNetworkError("Could not download Python from jsDelivr.");
+    }
+    throw error;
+  }
+}
 
 async function initialize(base) {
-  postMessage({type: "progress", message: "Loading Python in your browser…"});
-  const {loadPyodide} = await import(PYODIDE_BASE + "pyodide.mjs");
-  const runtime = loadPyodide({indexURL: PYODIDE_BASE});
-  const [python, resources] = await Promise.all([runtime, loadFiles(base)]);
+  progress("Loading Python in your browser…");
+  const [python, resources] = await Promise.all([loadPython(), loadFiles(base)]);
   for (const {path, bytes} of resources) {
     const target = "/sidduet/" + path;
     python.FS.mkdirTree(target.slice(0, target.lastIndexOf("/")));
@@ -47,16 +83,12 @@ async function initialize(base) {
 }
 
 async function loadFiles(base) {
-  const response = await fetch(new URL("PACKAGE_MANIFEST.json", base));
-  if (!response.ok) throw new Error("The resource manifest is unavailable.");
-  const manifest = await response.json();
+  const raw = await download(base, "PACKAGE_MANIFEST.json");
+  const manifest = JSON.parse(new TextDecoder().decode(raw));
   const hashes = new Map(manifest.files.map(row => [row.path, row.sha256]));
-
-  postMessage({type: "progress", message: `Verifying SHA-256 hashes for ${FILES.length} release files…`});
+  progress("Verifying SHA-256 hashes for " + FILES.length + " release files…");
   async function verifiedFile(path) {
-    const resource = await fetch(new URL(path, base));
-    if (!resource.ok) throw new Error("Could not load " + path);
-    const bytes = new Uint8Array(await resource.arrayBuffer());
+    const bytes = new Uint8Array(await download(base, path));
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
     const actual = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
     if (hashes.get(path) !== actual) throw new Error("Source integrity check failed: " + path);
@@ -68,7 +100,7 @@ async function loadFiles(base) {
   for (let start = 0; start < FILES.length; start += batchSize) {
     const batch = FILES.slice(start, start + batchSize);
     resources.push(...await Promise.all(batch.map(verifiedFile)));
-    postMessage({type: "progress", message: `Verified ${resources.length} of ${FILES.length} files. Preparing Python…`});
+    progress("Verified " + resources.length + " of " + FILES.length + " files. Preparing Python…");
   }
   return resources;
 }
@@ -87,6 +119,6 @@ json.dumps(example['run_example']())
     postMessage({type: "result", result: JSON.parse(result)});
   } catch (error) {
     runtime = undefined;
-    postMessage({type: "error", message: String(error.message || error)});
+    postMessage({type: "error", retryPython: error instanceof PythonNetworkError, message: String(error.message || error)});
   }
 };

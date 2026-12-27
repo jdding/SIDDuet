@@ -14,7 +14,7 @@ The controls use synthetic examples. The KuaiSAR and Qilin panels show published
 
 Choose **Verify results** and then **Run Python checks**. On the hosted page a worker loads a pinned Pyodide runtime from jsDelivr. It verifies the Python sources and inputs against the release manifest with SHA-256, rescores the two clicks, runs synthetic workflows and checks published aggregates. **Execution details** lists the steps. The archived intervals and underlying provider records are outside this computation.
 
-If the runtime download fails, you can keep exploring the preview, retry, or use the local version below. If a source hash fails after an update, reload the page or verify a [versioned download](../ARTIFACT_QUICKSTART.md#3-validate-the-release-and-run-the-synthetic-workflows).
+The preview retries once on a temporary connection failure. If it still cannot load, choose **Retry preview** on any tab. You can also run the checks without the preview. The worker retries a temporary release download failure up to twice and retries the Python runtime once on a network error. A checksum mismatch stops the run. After 90 seconds without a progress update the page offers a retry and offline instructions. A working preview stays available even if the checks fail. If a source hash fails after an update, reload the page or verify a [versioned download](../ARTIFACT_QUICKSTART.md#3-validate-the-release-and-run-the-synthetic-workflows).
 
 ## Run offline
 

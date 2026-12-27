@@ -281,7 +281,7 @@ def _load_published_summaries() -> dict:
         ).read_text(encoding="utf-8")
     )
     view_labels = [
-        ("gensar_shared2", "GenSAR · Shared prefix (2)*"),
+        ("gensar_shared2", "GenSAR · Shared prefix (2) · primary"),
         ("gensar_semantic_complete", "GenSAR · Semantic full"),
         ("gensar_collaborative_complete", "GenSAR · Collaborative full"),
         ("gaoq_depth1", "GAOQ · Prefix (1)"),

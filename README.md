@@ -47,6 +47,8 @@ For the same two-rule comparison, put [map.csv](examples/end_to_end/map.csv), [c
 python3 -I -B examples/end_to_end/run.py --input /path/to/private-data --k 10
 ```
 
+You can use a two-column `item_id,sid` map when all counts belong to one dataset. Match the code depth in the map to the codes returned by the retriever.
+
 Check target coverage before interpreting hit changes. Keep clicks whose code was missed. The [input guide](examples/end_to_end/README.md#use-your-own-retriever) covers multiple clicks, empty candidate lists, unseen members and exporting the joined rows. The example fixes smoothing for clarity. Table 4 selects it on validation data.
 
 | If you already have… | Start here |
@@ -73,4 +75,4 @@ The [UniSAR example](analysis/model_reuse/REPLAY.md) measures target coverage on
 - **Coverage.** The paired catalogs contain 97,729 KuaiSAR and 20,540 Qilin items. See [methods and mapping names](docs/METHOD_COVERAGE.md), [provider preprocessing](docs/PREPROCESSING_PROTOCOL.md) and [CPU costs](ARTIFACT_QUICKSTART.md#measured-cpu-runtime-and-memory).
 - **Related tools.** [SIDInspector](docs/RELATION_TO_SIDINSPECTOR.md) examines a mapping’s utilization, aliasing and alignment. SIDDuet adds observations from two tasks and checks what changes on later requests.
 - **Rights and privacy.** Code is MIT. Documentation and aggregate summaries are CC BY 4.0. Qilin exports are Apache-2.0. KuaiSAR maps and the optional UniSAR checkpoint are CC BY-NC-SA 4.0. Raw logs, queries and user histories stay with the providers. See [LICENSE](LICENSE) and [data terms](docs/ETHICS_AND_LICENSE.md).
-- **Version history.** We [updated v0.6.2](CHANGELOG.md) on 26 December 2026 with the interactive demo, input examples and installation fixes. The maps and results match the [13 December snapshot](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a). Older files retain their RoleMap schema identifiers. [Cite the software](CITATION.cff) · [Report an issue](MAINTENANCE.md).
+- **Version history.** The [v0.6.2 change history](CHANGELOG.md) records the December updates to the interactive demo, input examples and installation instructions. The maps and results match the [13 December snapshot](https://github.com/jdding/SIDDuet/tree/8ac3e68455e2d0e95b22544dffe88d2b7732c54a). Older files retain their RoleMap schema identifiers. [Cite the software](CITATION.cff) · [Report an issue](MAINTENANCE.md).

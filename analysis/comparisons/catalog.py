@@ -10,13 +10,17 @@ import zlib
 from contextlib import contextmanager
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("cohort", ROOT / "analysis/cohort_sensitivity/replay.py")
-co = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(co)
-af = co.af
+# The replay module imports NumPy too. Keep --help available without either.
+if importlib.util.find_spec("numpy") is not None:
+    import numpy as np
+
+    spec = importlib.util.spec_from_file_location("cohort", ROOT / "analysis/cohort_sensitivity/replay.py")
+    co = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(co)
+    af = co.af
+else:
+    np = co = af = None
 SPLITS = ("train", "validation", "audit")
 STEPS = ("A", "B", "C", "D")
 
@@ -188,6 +192,8 @@ def main():
     parser.add_argument("--windows", type=int, default=1, help="Number of windows in the comparison family")
     parser.add_argument("--out", type=Path, required=True, help="New directory for aggregate JSON and CSV")
     args = parser.parse_args()
+    if np is None:
+        parser.error("This command needs NumPy. Run: python -m pip install -e '.[calibration]'")
     try:
         if args.out.exists():
             parser.error("Choose a new output directory")
